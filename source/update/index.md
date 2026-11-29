@@ -6,6 +6,12 @@ comments: false
 
 {% timeline 小站建设进程 %}
 
+<!-- timeline 2026-11-29 -->
+
+- 增加随机背景
+
+<!-- endtimeline  -->
+
 <!-- timeline 2026-11-27 -->
 
 1. 一些cdn加载缓慢内容本地化
