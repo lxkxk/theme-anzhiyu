@@ -1301,7 +1301,7 @@ inject:
     # - <script src="/js/xxx"></script>
     # themes\anzhiyu\source\js\mobile-wallpaper.js--ENABLE_MOBILE_WALLPAPER_API -- 改为 false 后，移动端首页使用原来的浅色和深色默认壁纸
     # - <script async data-pjax src="/js/imgloaded.js?1"></script> # 首页图片渐进式加载
-    - <script async src="/js/imgloaded.js?3"></script> # 首页图片渐进式加载
+    - <script async src="/js/imgloaded.js?4"></script> # 首页图片渐进式加载
     # ECharts 文件留作以后绘制统计图使用。启用时在需要它的页面单独引用 /js/charts/echarts.min.js。
     # - <script src="js/charts/echarts.min.js"></script> # 统计页面
     # 自定义 SVG 图标脚本随站点发布。主题的字体图标由下方 CDN.option.ali_iconfont_css 引入。

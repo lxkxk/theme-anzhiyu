@@ -105,9 +105,12 @@
   // 每个首页页头对应一次访问。切换主题时沿用已选的在线图，默认图则跟随主题。
   let activeWallpaperVisit = null;
 
-  const MOBILE_HOME_VISIT_STORAGE_KEY = 'anzhiyu.mobileHomeVisited';
+  const HOME_VISIT_STORAGE_KEYS = {
+    mobile: 'anzhiyu.mobileHomeVisited',
+    desktop: 'anzhiyu.desktopHomeVisited',
+  };
   // 会话存储不可用时，同一页面内的站内导航仍能识别之前的访问。
-  let hasVisitedMobileHomeInDocument = false;
+  const visitedHomeLayouts = new Set();
 
   const observer = new MutationObserver(() => {
     const visit = activeWallpaperVisit;
@@ -127,8 +130,8 @@
   document.addEventListener('pjax:success', () => initHomeWallpaper());
   window.addEventListener('pageshow', event => {
     // 浏览器从缓存恢复首页时，页头仍是原来的节点，但这次返回需要换一张。
-    const isRestoredMobileHomepage = event.persisted && mobileViewport.matches && activeWallpaperVisit?.isFirstHomePage;
-    if (isRestoredMobileHomepage) {
+    const isRestoredHomepage = event.persisted && activeWallpaperVisit?.isFirstHomePage;
+    if (isRestoredHomepage) {
       initHomeWallpaper(true);
     }
   });
@@ -148,21 +151,23 @@
   }
 
   /**
-   * 记录移动端首页访问，并判断本标签页之前是否到过首页。
+   * 记录当前端的首页访问，并判断同一标签页是否已经展示过这一端的首页。
    *
+   * @param {'mobile'|'desktop'} wallpaperLayout - 当前首页使用的壁纸端类型
    * @returns {boolean} 此前已到过首页时返回 true，会话存储不可用时以当前文档内的记录为准。
    */
-  function recordMobileHomeVisit() {
-    const hasPreviousVisitInDocument = hasVisitedMobileHomeInDocument;
-    hasVisitedMobileHomeInDocument = true;
+  function recordHomeVisit(wallpaperLayout) {
+    const hasPreviousVisitInDocument = visitedHomeLayouts.has(wallpaperLayout);
+    visitedHomeLayouts.add(wallpaperLayout);
 
+    const visitStorageKey = HOME_VISIT_STORAGE_KEYS[wallpaperLayout];
     try {
-      const hasPreviousVisitInTab = window.sessionStorage.getItem(MOBILE_HOME_VISIT_STORAGE_KEY) === 'true';
+      const hasPreviousVisitInTab = window.sessionStorage.getItem(visitStorageKey) === 'true';
       if (hasPreviousVisitInTab) {
         return true;
       }
 
-      window.sessionStorage.setItem(MOBILE_HOME_VISIT_STORAGE_KEY, 'true');
+      window.sessionStorage.setItem(visitStorageKey, 'true');
     } catch {
       // 会话存储被禁用时，使用当前文档内的访问记录。
     }
@@ -180,6 +185,7 @@
    * @changeLog
    * - 2026-11-29: Created. 将首次渲染与返回首页的随机壁纸加载统一到同一入口。
    * - 2026-11-29: 同一标签页首次到首页时展示默认图，后续访问再请求在线壁纸。
+   * - 2026-11-29: 桌面端沿用首次展示默认图的规则，并单独记录首页访问。
    */
   async function initHomeWallpaper(isRestoredVisit = false) {
     // 1. 根据页头是否被替换，判断是否开始一次新的首页访问。
@@ -201,10 +207,12 @@
     const visit = { target, isFirstHomePage, controller: null, hasOnlineWallpaper: false };
     activeWallpaperVisit = visit;
 
-    // 2. 同一标签页首次到移动端首页时先展示默认图，从第二次访问开始才请求在线图。
-    const canUseOnlineWallpaper = mobileViewport.matches && isFirstHomePage && typeof AbortController !== 'undefined';
-    const isReturningMobileHomeVisit = canUseOnlineWallpaper && recordMobileHomeVisit();
-    if (!isReturningMobileHomeVisit) {
+    // 2. 同一标签页首次展示当前端的首页时使用默认图，后续访问才请求在线图。
+    const isMobileAtEntry = mobileViewport.matches;
+    const wallpaperLayout = isMobileAtEntry ? 'mobile' : 'desktop';
+    const canUseOnlineWallpaper = isFirstHomePage && typeof AbortController !== 'undefined';
+    const isReturningHomeVisit = canUseOnlineWallpaper && recordHomeVisit(wallpaperLayout);
+    if (!isReturningHomeVisit) {
       initProgressiveLoad(target);
       return;
     }
@@ -213,8 +221,8 @@
     let wallpaperService;
     let onlineWallpaper = null;
     try {
-      wallpaperService = await import('./mobile-wallpaper.js');
-      onlineWallpaper = await wallpaperService.loadMobileWallpaper(visit.controller);
+      wallpaperService = await import('./mobile-wallpaper.js?2');
+      onlineWallpaper = await wallpaperService.loadHomeWallpaper(visit.controller, wallpaperLayout);
     } catch {
       // 独立模块无法加载时，首页仍可使用原来的默认图。
     }
@@ -226,8 +234,10 @@
     }
 
     visit.controller = null;
-    const canShowOnlineWallpaper = onlineWallpaper !== null && mobileViewport.matches &&
-      wallpaperService.rememberShownWallpaper(onlineWallpaper.sourceUrl);
+    // 请求期间跨过宽度断点时，使用当前端的默认图，避免显示另一端的在线图。
+    const isSameWallpaperLayout = mobileViewport.matches === isMobileAtEntry;
+    const canShowOnlineWallpaper = onlineWallpaper !== null && isSameWallpaperLayout &&
+      wallpaperService.rememberShownWallpaper(onlineWallpaper.sourceUrl, wallpaperLayout);
     visit.hasOnlineWallpaper = canShowOnlineWallpaper;
     initProgressiveLoad(target, canShowOnlineWallpaper ? onlineWallpaper.image : null);
   }
