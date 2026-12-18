@@ -49,6 +49,15 @@ header#page-header(class=`${isHomeClass}` style=home_index_img_bg)
           - var loadSubJs = true
           #site-subtitle
             span#subtitle
+        //- 首屏和主推荐卡读取 home_top.banner，避免两处封面和链接分开维护。
+        - const featuredBanner = theme.home_top.banner
+        if is_current('/') && theme.home_top.enable && featuredBanner.show_in_hero
+          a.home-featured-post(href=url_for(featuredBanner.link))
+            img.home-featured-post__cover(src=url_for(featuredBanner.image) alt='' width='54' height='44')
+            span.home-featured-post__copy
+              strong=featuredBanner.title
+              span=featuredBanner.tips
+            i.anzhiyufont.anzhiyu-icon-arrow-right(aria-hidden='true')
         if(theme.social)
           #site_social_icons
             !=fragment_cache('social', function(){return partial('includes/header/social')})

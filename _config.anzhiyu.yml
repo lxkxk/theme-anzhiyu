@@ -1123,10 +1123,12 @@ home_top:
     swiper_css: /css/swiper.min.css #swiper css依赖
     swiper_js: /js/swiper/swiper.min.js #swiper js依赖
   banner:
-    tips: 今日状态
-    title: 想大睡三天三夜
-    image: https://bu.dusays.com/2026/05/07/69fc93d21342c.jpg
-    link: https://www.liuxk.online
+    # 圣诞来信占首页主推荐卡，同时在站名下显示入口。
+    show_in_hero: true
+    tips: 信封上没写地址，只写了「刚好路过这里的你」。
+    title: 你有一封未拆的信
+    image: /static/christmas-letter-2026.webp
+    link: /christmas-letter-2026/
 
 # 朋友圈配置
 friends_vue:
@@ -1157,8 +1159,8 @@ LA:
 # 标签卖萌
 diytitle:
   enable: true
-  leaveTitle: C歪,怎么走了!
-  backTitle: 对嘛,再看会!
+  leaveTitle: liuxk.online
+  backTitle: 欢迎回来!
 
 # 留言弹幕配置
 comment_barrage_config:

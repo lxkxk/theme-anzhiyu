@@ -13,3 +13,51 @@
 #recent-posts > .recent-post-item:not(a):hover::before {
   transform: translateX(100%) skewX(-60deg);
 }
+
+/* 首屏推荐卡使用深色底，保证换背景后标题依然清晰。 */
+#page-header .home-featured-post {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 14px auto 0;
+  padding: 7px 12px 7px 7px;
+  border: 1px solid #e6bf83;
+  border-radius: 14px;
+  background: #142239;
+  box-shadow: 0 8px 25px rgb(24 29 43 / 30%);
+  color: #ffedc9;
+  text-align: left;
+}
+
+#page-header .home-featured-post:hover,
+#page-header .home-featured-post:focus-visible {
+  background: #66313c;
+  color: #fff5df;
+}
+
+#page-header .home-featured-post:focus-visible {
+  outline: 3px solid #fff1bc;
+  outline-offset: 3px;
+}
+
+.home-featured-post__cover {
+  flex: none;
+  object-fit: cover;
+  object-position: 68% center;
+  border-radius: 8px;
+}
+
+.home-featured-post__copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+.home-featured-post__copy strong {
+  color: #fff5df;
+  font-size: 1rem;
+}
