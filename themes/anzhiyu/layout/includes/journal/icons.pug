@@ -1,0 +1,14 @@
+//- 个人首页共用的线条图标，不依赖远程图标字体。
+mixin journalIcon(name)
+  svg.journal-icon(viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true')
+    case name
+      when 'code'
+        path(d='m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16')
+      when 'spark'
+        path(d='M10 3c0 7-2 9-8 10 6 1 8 3 8 9 1-6 3-8 9-9-6-1-8-3-9-10ZM19 2v6m-3-3h6')
+      when 'snow'
+        path(d='M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4m10 14-1-4 4-1M4 14l4 1-1 4M17 5l-1 4 4 1')
+      when 'out'
+        path(d='M5 19 19 5M6 5h13v13')
+      default
+        path(d='M3 12h18m-7-7 7 7-7 7')

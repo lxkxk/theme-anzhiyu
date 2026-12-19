@@ -20,10 +20,14 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
     if page.type !== '404'
       #body-wrap(class=pageType)
         include ./header/index.pug
-        main#blog-container
-          if (is_home())
+        //- 仅首页第一页提供桌面精选。手机仍展示原来的即刻、推荐和文章列表。
+        - const hasDesktopJournal = is_current('/') && site.data.journal?.enable
+        //- 作品只在第一页复用旧版顶部。窄屏仍从分类和文章列表开始。
+        - const hasWorksIntro = page.isWorks && page.current === 1
+        main#blog-container(class={'desktop-journal': hasDesktopJournal, 'works-intro': hasWorksIntro})
+          if is_home() || hasWorksIntro
             include ./bbTimeList.pug
-          if is_current("/")
+          if is_current("/") || hasWorksIntro
             include ./top/top.pug
           if page.top_single
             - let background = page.top_single_background
@@ -50,6 +54,8 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
               block content
               if theme.aside.enable && page.aside !== false
                 include widget/index.pug
+          if hasDesktopJournal
+            include journal/feed.pug
 
         - var footerBg = theme.footer_bg
         if (footerBg)

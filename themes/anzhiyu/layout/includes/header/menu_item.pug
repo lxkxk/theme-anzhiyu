@@ -1,12 +1,14 @@
-if theme.menu
+- const entries = typeof menuItems === 'undefined' ? theme.menu : menuItems
+if entries
   //- for mobile sidebar
   - let sidebarChildHide = theme.hide_sidebar_menu_child ? 'hide' : ''
 
   .menus_items
-    each value, label in theme.menu
+    each value, label in entries
       if typeof value !== 'object'
         .menus_item
-          a.site-page.faa-parent.animated-hover(href=url_for(trim(value.split('||')[0])))
+          - const link = trim(value.split('||')[0])
+          a.site-page.faa-parent.animated-hover(href=url_for(link) aria-current=is_current(link) ? 'page' : null)
             if value.split('||')[1]
               - var icon_value = trim(value.split('||')[1])
               - var anima_value = value.split('||')[2] ? trim(value.split('||')[2]) : 'faa-tada'

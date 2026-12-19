@@ -114,7 +114,8 @@
 
   const observer = new MutationObserver(() => {
     const visit = activeWallpaperVisit;
-    const shouldUpdateDefaultWallpaper = visit?.isFirstHomePage && visit.target.isConnected &&
+    const shouldUpdateDefaultWallpaper = visit?.target.isConnected &&
+      (visit.isFirstHomePage || visit.target.classList.contains('works-header')) &&
       !visit.controller && !visit.hasOnlineWallpaper;
 
     if (shouldUpdateDefaultWallpaper) {
@@ -189,7 +190,8 @@
    */
   async function initHomeWallpaper(isRestoredVisit = false) {
     // 1. 根据页头是否被替换，判断是否开始一次新的首页访问。
-    const target = document.querySelector('#page-header.full_page');
+    // 作品列表复用明暗默认图，只有下方判断为首页根路径时才记录访问和随机换图。
+    const target = document.querySelector('#page-header.full_page, #page-header.works-header');
     if (!isRestoredVisit && target === activeWallpaperVisit?.target) {
       return;
     }

@@ -70,32 +70,31 @@ if home_top_config.enable
       else 
         .topGroup
           - let top_group_list = sort_attr_post("top_group_list").splice(0, 6)
-          - let top_group_banner_tips = theme.home_top.banner.tips
-          - let top_group_banner_title = theme.home_top.banner.title
-          - let top_group_banner_image = theme.home_top.banner.image
-          - let top_group_banner_link = url_for(theme.home_top.banner.link)
+          //- 作品页独立配置今日状态，首页仍展示原来的主推荐。
+          - const topBanner = page.isWorks ? site.data.journal.works_banner : home_top_config.banner
           //- 推荐卡片默认隐藏，由浏览器在卡片显示后安排封面加载。
           - const recommendationCoverLoading = theme.lazyload.enable && theme.lazyload.field === 'post' ? 'lazy' : undefined
 
           each item, index in top_group_list.slice(0, 6)
             .recent-post-item(onclick=`pjax.loadUrl("${url_for(item.path)}")`)
               .post_cover.left_radius
-                a(href=item.path, title=item.title)
+                a(href=url_for(item.path), title=item.title)
                   span.recent-post-top-text 荐
                   img.post_bg(loading=recommendationCoverLoading onerror=`this.onerror=null;this.src='${url_for(theme.error_img.post_page)}'`, alt='cover',  src=item.cover)
               .recent-post-info
-                a.article-title(href=item.path, title=item.title)=item.title
-          a#todayCard.todayCard(href=top_group_banner_link, style='z-index: 1;')
+                a.article-title(href=url_for(item.path), title=item.title)=item.title
+          a#todayCard.todayCard(href=url_for(topBanner.link), style='z-index: 1;')
             .todayCard-info
-              .todayCard-tips=top_group_banner_tips
-              .todayCard-title=top_group_banner_title
-            img.todayCard-cover(src=url_for(top_group_banner_image) onerror=`this.onerror=null;this.src='${url_for(theme.error_img.post_page)}'` alt='封面')
+              .todayCard-tips=topBanner.tips
+              .todayCard-title=topBanner.title
+            img.todayCard-cover(src=url_for(topBanner.image) loading=page.isWorks ? 'lazy' : undefined onerror=`this.onerror=null;this.src='${url_for(theme.error_img.post_page)}'` alt='封面')
             .banner-button-group
               .banner-button(onclick='event.stopPropagation();event.preventDefault();anzhiyu.hideTodayCard();')
                 i.anzhiyufont.anzhiyu-icon-arrow-circle-right
                 span.banner-button-text 更多推荐
         
-        link(rel="stylesheet", href=theme.home_top.banner.top_group_banner_css)
+        if home_top_config.banner.top_group_banner_css
+          link(rel="stylesheet", href=home_top_config.banner.top_group_banner_css)
       
   if theme.home_top.swiper.enable
     script(src=url_for(theme.home_top.swiper.swiper_js))

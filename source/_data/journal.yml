@@ -1,0 +1,42 @@
+# 控制桌面精选和七项导航。关闭后恢复原首页列表和菜单。
+enable: true
+# 桌面「作品」复用原首页列表，生成器和导航共用同一个目录。
+works_path: /works/
+# 「作品」第一页使用旧版状态卡，首页来信继续由 home_top.banner 控制。
+works_banner:
+  tips: 今日状态
+  title: 想大睡三天三夜
+  image: https://bu.dusays.com/2026/05/07/69fc93d21342c.jpg
+  link: /
+daily: /dailyPhoto/
+# 相册地址对应 album.yml 的 path_name。首页图片和标题在照片记录的 home_preview 中维护。
+album: /wordScenery
+writing_limit: 5
+# 只从首页「最近写下的文字」中排除，填写文章源文件名（不含 .md）。
+writing_exclude:
+  - 2026-08-23-加密文章测试
+
+# 站内文章用源文件名（不含 .md），其他页面直接填 path。
+works:
+  - title: 手势粒子
+    description: 用手势变换 3D 粒子的形状和颜色。
+    icon: spark
+    path: /custom-pages/liziV2.html
+    new_tab: true
+  - title: 开源工具手记
+    description: 我在用的六个开源项目，附安装步骤。
+    icon: code
+    post: 2026-11-14-一些好用的开源项目
+  - title: 桌面小空调
+    description: 在浏览器里开一台能调温的小空调。
+    icon: snow
+    path: /air-conditioner/
+
+# 桌面首页文字列表下方的快捷入口，不参与文章去重。
+resources:
+  - { title: 每日新闻, post: 2025-08-04-60s读懂世界 }
+  - { title: 必装软件, post: 2026-01-12-一些好用的软件 }
+  - { title: 音乐馆, path: /music/ }
+  - { title: 即刻, path: /essay/ }
+  - { title: 时间线, path: /update/ }
+  - { title: 友人帐, path: /link/ }

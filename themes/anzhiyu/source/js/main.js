@@ -204,6 +204,12 @@ document.addEventListener("DOMContentLoaded", function () {
    */
   const scrollDownInIndex = () => {
     const handleScrollToDest = () => {
+      // 桌面首页收起了即刻栏，改从个人信息区开始读；手机和分页沿用原锚点。
+      const journal = document.querySelector("#blog-container.desktop-journal");
+      if (journal && journal.querySelector(".journal-feed")?.getClientRects().length) {
+        anzhiyu.scrollToDest(journal.getBoundingClientRect().top + window.scrollY - 60, 300);
+        return;
+      }
       const bbTimeList = document.getElementById("bbTimeList");
       if (bbTimeList) {
         anzhiyu.scrollToDest(bbTimeList.offsetTop - 62, 300);

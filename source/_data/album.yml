@@ -104,6 +104,8 @@
   album_list:
     - date: 2026-07-18 18:30:00
       content: 36° 夏 --2026-07
+      # PC 首页按相册顺序取前三条带 home_preview 的记录。点击缩略图打开该记录的第一张原图。
+      home_preview: { title: 济南的夏天, cover: /static/journal/jinan.webp }
       address: 济南市
       image:
         - https://bu.dusays.com/2026/08/23/6a8ab18ad57b5.jpg
@@ -119,6 +121,7 @@
         - https://bu.dusays.com/2026/05/07/69fc7fd84f117.jpg
     - date: 2024-05-03 18:00:00
       content: 烟台到大连的海上--2024-05
+      home_preview: { title: 从烟台到大连, cover: /static/journal/at-sea.webp }
       address: 山东-烟台
       image:
         - https://bu.dusays.com/2025/09/15/68c77e60b2e9e.jpg
@@ -141,6 +144,7 @@
         - https://bu.dusays.com/2026/05/07/69fc80f38320f.jpg
     - date: 2021-05-01
       content: 大明湖夜游--2021-05
+      home_preview: { title: 夜游大明湖, cover: /static/journal/daming.webp }
       address: 济南市
       image:
         - https://bu.dusays.com/2026/05/07/69fc7fd8e31fc.jpg

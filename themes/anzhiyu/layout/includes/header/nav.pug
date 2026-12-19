@@ -24,8 +24,24 @@ nav#nav
       #name-container
         a#page-name(href="javascript:anzhiyu.scrollToDest(0, 500)") PAGE_NAME
 
-    #menus
-      !=partial('includes/header/menu_item', {}, {cache: true})
+    - const journal = site.data.journal
+    #menus(class={'journal-menu': journal && journal.enable})
+      if journal && journal.enable
+        //- 桌面只重组入口，文章和更多沿用主题链接及图标。手机侧栏仍读原四组菜单。
+        -
+          const { 关于本人, ...otherLinks } = theme.menu.关于
+          const desktopMenu = {
+            首页: '/',
+            生活: journal.daily,
+            摄影: journal.album + '/',
+            作品: journal.works_path,
+            关于: 关于本人.split('||')[0].trim(),
+            文章: theme.menu.文章,
+            更多: { ...theme.menu.网站, ...theme.menu.我的, ...otherLinks }
+          }
+        !=partial('includes/header/menu_item', {menuItems: desktopMenu})
+      else
+        !=partial('includes/header/menu_item', {}, {cache: true})
     #nav-right
       if theme.nav.travelling
         .nav-button.only-home#travellings_button(title='随机前往一个开往项目网站')

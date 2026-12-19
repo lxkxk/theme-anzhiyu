@@ -1,4 +1,6 @@
 if site.data.creativity
+  //- 手机作品页不加载隐藏的图标。外链失效时在原色块中展示技术名。
+  - const tagIconAttrs = page.isWorks ? { loading: 'lazy', onerror: 'this.replaceWith(this.alt)' } : {}
   #skills-tags-group-all
     .tags-group-wrapper
       each i in site.data.creativity
@@ -8,13 +10,13 @@ if site.data.creativity
           if ((index+1 <= evenNum.length) && (index+1 <= oddNum.length))
             .tags-group-icon-pair
               .tags-group-icon(style=`background: ${evenNum[index].color}`)
-                img.no-lightbox(title=evenNum[index].name, src=evenNum[index].icon, size="60px" alt=evenNum[index].name)
+                img.no-lightbox(title=evenNum[index].name, src=evenNum[index].icon, size="60px" alt=evenNum[index].name)&attributes(tagIconAttrs)
               .tags-group-icon(style=`background: ${oddNum[index].color}`)
-                img.no-lightbox(title=oddNum[index].name, src=oddNum[index].icon, size="60px" alt=oddNum[index].name)
+                img.no-lightbox(title=oddNum[index].name, src=oddNum[index].icon, size="60px" alt=oddNum[index].name)&attributes(tagIconAttrs)
         each item, index in i.creativity_list
           if ((index+1 <= evenNum.length) && (index+1 <= oddNum.length))
             .tags-group-icon-pair
               .tags-group-icon(style=`background: ${evenNum[index].color}`)
-                img.no-lightbox(title=evenNum[index].name, src=evenNum[index].icon, size="60px" alt=evenNum[index].name)
+                img.no-lightbox(title=evenNum[index].name, src=evenNum[index].icon, size="60px" alt=evenNum[index].name)&attributes(tagIconAttrs)
               .tags-group-icon(style=`background: ${oddNum[index].color}`)
-                img.no-lightbox(title=oddNum[index].name, src=oddNum[index].icon, size="60px" alt=oddNum[index].name)
+                img.no-lightbox(title=oddNum[index].name, src=oddNum[index].icon, size="60px" alt=oddNum[index].name)&attributes(tagIconAttrs)

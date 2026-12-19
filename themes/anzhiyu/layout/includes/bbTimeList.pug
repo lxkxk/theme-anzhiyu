@@ -11,7 +11,8 @@ if site.data.essay
       - let href_value = theme.pjax.enable ? 'javascript:void(0);' : `/essay/`;
       #bbTimeList.bbTimeList.container
           i.anzhiyufont.anzhiyu-icon-jike.bber-logo.fontbold(onclick=onclick_value, title="即刻短文", href=href_value, aria-hidden="true")
-          #bbtalk.swiper-container.swiper-no-swiping.essay_bar_swiper_container(tabindex="-1")
+          //- 作品页只在桌面展示，交给 utils.js 的 initIndexEssay 在可见后加载轮播脚本。
+          #bbtalk.swiper-container.swiper-no-swiping.essay_bar_swiper_container(tabindex="-1" data-swiper-src=page.isWorks ? url_for(theme.home_top.swiper.swiper_js) : undefined)
             #bber-talk.swiper-wrapper(onclick=onclick_value)
               each i in site.data.essay
                 each item, index in i.essay_list
@@ -20,4 +21,5 @@ if site.data.essay
                     a.li-style.swiper-slide(href=href_value)= contentText
           a.bber-gotobb.anzhiyufont.anzhiyu-icon-circle-arrow-right( onclick=onclick_value, href=href_value, title="查看全文")
 
-      script(src=url_for(theme.home_top.swiper.swiper_js))
+      if !page.isWorks
+        script(src=url_for(theme.home_top.swiper.swiper_js))

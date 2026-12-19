@@ -17,7 +17,7 @@ mixin postUI(posts)
         let post_cover = article.cover
         let no_cover = article.cover === false || !theme.cover.index_enable ? 'no-cover' : ''
       -
-      - const new_post = is_current('/') && (maxDate === article.date)
+      - const new_post = (is_current('/') || page.isWorks) && (maxDate === article.date)
 
       if post_cover && theme.cover.index_enable
         .post_cover(class=leftOrRight)
@@ -27,7 +27,7 @@ mixin postUI(posts)
       .recent-post-info(class=no_cover)
         .recent-post-info-top
           .recent-post-info-top-tips
-            if (is_home() && (article.top || article.sticky > 0))
+            if ((is_home() || page.isWorks) && (article.top || article.sticky > 0))
               span.article-meta.sticky-warp
                 i.anzhiyufont.anzhiyu-icon-thumbtack.sticky
                 span.sticky= _p('sticky')

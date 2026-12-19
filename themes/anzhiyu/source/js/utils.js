@@ -457,11 +457,19 @@ const anzhiyu = {
       }).observe(commentElement);
     }
   },
-  // 初始化即刻
+  /**
+   * 初始化当前页面的即刻栏。作品页通过 PJAX 进入时可能尚未载入 Swiper。
+   * @changeLog
+   * - 2026-12-19: 作品页等即刻栏可见且脚本就绪后再启动，离开页面时释放轮播。
+   */
   initIndexEssay: function () {
-    if (!document.getElementById("bbTimeList")) return;
-    setTimeout(() => {
-      let essay_bar_swiper = new Swiper(".essay_bar_swiper_container", {
+    const bar = document.querySelector("#bbTimeList #bbtalk");
+    if (!bar) return;
+
+    // 请求期间可能已切换页面，不能在新页面或已被替换的节点上重复初始化。
+    const start = () => {
+      if (!bar.isConnected || bar.swiper || !window.Swiper) return;
+      const swiper = new Swiper(bar, {
         passiveListeners: true,
         direction: "vertical",
         loop: true,
@@ -472,16 +480,31 @@ const anzhiyu = {
         mousewheel: true,
       });
 
-      let essay_bar_comtainer = document.getElementById("bbtalk");
-      if (essay_bar_comtainer !== null) {
-        essay_bar_comtainer.onmouseenter = function () {
-          essay_bar_swiper.autoplay.stop();
-        };
-        essay_bar_comtainer.onmouseleave = function () {
-          essay_bar_swiper.autoplay.start();
-        };
+      bar.onmouseenter = () => swiper.autoplay.stop();
+      bar.onmouseleave = () => swiper.autoplay.start();
+      anzhiyu.addGlobalFn("pjax", () => {
+        bar.onmouseenter = bar.onmouseleave = null;
+        swiper.destroy();
+      });
+    };
+
+    // 首页保持原有脚本入口和启动时机。作品页复用主题按可见性加载的工具，手机隐藏时不请求脚本。
+    const src = bar.dataset.swiperSrc;
+    if (!src) {
+      setTimeout(start, 100);
+      return;
+    }
+    anzhiyu.loadComment(bar, async () => {
+      if (!window.Swiper) {
+        try {
+          await getScript(src);
+        } catch {
+          // 加载失败时保留首条即刻，仍可点击进入即刻页。
+          return;
+        }
       }
-    }, 100);
+      start();
+    });
   },
   scrollByMouseWheel: function ($list, $target) {
     const scrollHandler = function (e) {
@@ -1019,8 +1042,11 @@ const anzhiyu = {
       pageNumber = Number(toPageText.value);
 
     if (!isNaN(pageNumber) && pageNumber >= 1 && Number.isInteger(pageNumber)) {
-      var url = "/page/" + (pageNumber > lastPageNumber ? lastPageNumber : pageNumber) + "/";
-      toPageButton.href = pageNumber === 1 ? "/" : url;
+      // 和 Hexo 页码链接使用同一目录，作品页输入 1 也应回到作品列表。
+      const base = toPageButton.dataset.base || "/";
+      const directory = toPageButton.dataset.pagination || "page";
+      const target = Math.min(pageNumber, lastPageNumber);
+      toPageButton.href = target === 1 ? base : base + directory + "/" + target + "/";
     } else {
       toPageButton.href = "javascript:void(0);";
     }

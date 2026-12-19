@@ -21,8 +21,9 @@ if !theme.disable_top_img && page.top_img !== false
 else
   - var top_img = false
   - var isHomeClass = 'not-top-img'
-header#page-header(class=`${isHomeClass}` style=home_index_img_bg)
-  !=partial('includes/header/nav', {}, {cache: true})
+header#page-header(class=[isHomeClass, {'works-header': page.isWorks}] style=home_index_img_bg)
+  //- 桌面顶栏按当前页面标记选中项，不能复用其他页面的高亮。
+  !=partial('includes/header/nav', {}, {cache: !(site.data.journal && site.data.journal.enable)})
   if top_img !== false
     if is_post()
       if page.bilibili_bg
