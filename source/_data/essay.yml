@@ -1,4 +1,4 @@
-- name: ✉·时光 # 姓名
+- name: Z☡z·时光 # 姓名
   desc: 不负心灵，不负今生 # 个签
   avatar: https://bu.dusays.com/2026/05/07/69fc82a9b97cb.jpg # 头像
   avatarLink: /about/ # 点击头像跳转链接
@@ -14,12 +14,9 @@
     #     -
     #   image:      # 图片链接支持多个
     #     -
-    - content: 看到了一个大佬的魔改朋友圈，你懂得，直接拿，推荐大佬的图床
-      date: 2025/08/29
-      image:
-        - https://lib.bsgun.cn/2024/07/27/597131.webp
-      address: 北京·海淀
-      link: https://dev.ruom.top
+    - content: 🎄 如果你刚好路过这里，记得拆开那封写给你的信。
+      date: 2026/12/19 11:21:16
+      link: /christmas-letter-2026/
     - content: 遇见彩虹🌈吃定彩虹
       date: 2025/08/24 10:00:00
       image:
@@ -27,6 +24,3 @@
         - https://bu.dusays.com/2026/05/07/69fc840284071.jpg
         - https://bu.dusays.com/2026/05/07/69fc8402799e2.jpg
         - https://bu.dusays.com/2026/05/07/69fc8402952ab.jpg
-    - content: 这半静态岂不是随便改
-      date: 2025/07/21 10:00:00
-      image:

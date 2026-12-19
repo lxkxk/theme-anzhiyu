@@ -31,6 +31,16 @@
   text-align: left;
 }
 
+@media screen and (max-width: 768px) {
+  #page-header .home-featured-post {
+    width: 90vw;
+  }
+
+  .home-featured-post__copy > span {
+    text-wrap: balance;
+  }
+}
+
 #page-header .home-featured-post:hover,
 #page-header .home-featured-post:focus-visible {
   background: #66313c;

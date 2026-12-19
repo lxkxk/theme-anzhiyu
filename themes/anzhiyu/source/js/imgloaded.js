@@ -221,7 +221,7 @@
     let wallpaperService;
     let onlineWallpaper = null;
     try {
-      wallpaperService = await import('./mobile-wallpaper.js?2');
+      wallpaperService = await import('./mobile-wallpaper.js?3');
       onlineWallpaper = await wallpaperService.loadHomeWallpaper(visit.controller, wallpaperLayout);
     } catch {
       // 独立模块无法加载时，首页仍可使用原来的默认图。

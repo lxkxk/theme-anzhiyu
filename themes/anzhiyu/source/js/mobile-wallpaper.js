@@ -4,6 +4,7 @@
  * @changeLog
  * - 2026-11-29: Created. 接入 SaintIC 移动端壁纸，支持去重、超时和默认图兜底。
  * - 2026-11-29: 桌面端复用壁纸请求，使用独立开关和去重记录。
+ * - 2026-12-19: 改用 Bing 历史摄影壁纸，按实际图片尺寸校验横竖屏。
  */
 
 // 改为 false 后，移动端首页使用原来的浅色和深色默认壁纸。
@@ -11,13 +12,12 @@ const ENABLE_MOBILE_WALLPAPER_API = true;
 // 改为 false 后，桌面端首页使用原来的浅色和深色默认壁纸。
 const ENABLE_DESKTOP_WALLPAPER_API = true;
 
-const WALLHAVEN_WALLPAPER_API_URL = 'https://hub.saintic.com/openapi/wallpaper/wallhaven';
-const MOBILE_WALLPAPER_API_URL = WALLHAVEN_WALLPAPER_API_URL + '?mobile=1&category=general';
-const DESKTOP_WALLPAPER_API_URL = WALLHAVEN_WALLPAPER_API_URL + '?category=general';
+// 固定使用 Bing 历史随机图；SaintIC 在请求带有 mobile 参数时返回竖图。
+const BING_WALLPAPER_API_URL = 'https://hub.saintic.com/openapi/wallpaper/random?source=bing&d=random';
 
 // 请求和图片加载共用 4 秒上限，避免首页壁纸长时间等待。
 const WALLPAPER_TIMEOUT_MS = 4000;
-// 图片重复或不符合桌面端方向时可以重试，每次访问最多请求 3 次。
+// 图片重复或方向不符时可以重试，每次访问最多请求 3 次。
 const MAX_WALLPAPER_REQUESTS = 3;
 // 接口逐张随机返回图片，每端展示 20 张后开始下一轮。
 const WALLPAPERS_PER_ROUND = 20;
@@ -26,12 +26,12 @@ const WALLPAPERS_PER_ROUND = 20;
 const wallpaperSettings = {
   mobile: {
     enabled: ENABLE_MOBILE_WALLPAPER_API,
-    apiUrl: MOBILE_WALLPAPER_API_URL,
+    apiUrl: BING_WALLPAPER_API_URL + '&mobile=1',
     history: { storageKey: 'anzhiyu.mobileWallpaperHistory', shownSources: [], canPersist: true },
   },
   desktop: {
     enabled: ENABLE_DESKTOP_WALLPAPER_API,
-    apiUrl: DESKTOP_WALLPAPER_API_URL,
+    apiUrl: BING_WALLPAPER_API_URL,
     history: { storageKey: 'anzhiyu.desktopWallpaperHistory', shownSources: [], canPersist: true },
   },
 };
@@ -142,11 +142,12 @@ function loadWallpaperImage(fileUrl, signal) {
  * @param {'mobile'|'desktop'} [wallpaperLayout='mobile'] - 决定接口参数和去重记录的端类型
  * @returns {Promise<{ image: HTMLImageElement, sourceUrl: string } | null>} 可展示的图片和原图地址，失败时返回 null
  * @reasoning
- * SaintIC 每次只返回一张图，转存地址也可能变化，因此用原图地址去重。
+ * Bing 每次返回一张壁纸，同一端使用固定分辨率，按图片地址去重。
  * 首页确认图片可以展示后才写入记录，访问中断或图片打不开时不消耗本轮名额。
  * @changeLog
  * - 2026-11-29: Created. 增加随机壁纸的重复过滤与加载超时处理。
  * - 2026-11-29: 根据当前端选择请求参数，并在下载前校验桌面候选图的方向。
+ * - 2026-12-19: Bing 响应不提供独立的分辨率字段，改在加载后确认方向。
  */
 export async function loadHomeWallpaper(requestController, wallpaperLayout = 'mobile') {
   const { signal } = requestController;
@@ -173,38 +174,29 @@ export async function loadHomeWallpaper(requestController, wallpaperLayout = 'mo
         return null;
       }
 
-      const wallpaperCandidate = wallpaperResponse.data;
-      const fileUrl = new URL(wallpaperCandidate.file_url);
-      const sourceUrl = new URL(wallpaperCandidate.source_url);
-      const hasSecureWallpaperUrls = fileUrl.protocol === 'https:' && sourceUrl.protocol === 'https:';
-      if (!hasSecureWallpaperUrls) {
+      const sourceUrl = new URL(wallpaperResponse.data.imgurl);
+      if (sourceUrl.protocol !== 'https:') {
         // 使用 HTTPS 地址，避免图片在 HTTPS 页面上被浏览器拦截。
         return null;
       }
 
-      // 2. 确认桌面图为横图，并跳过本轮已展示的图片，避免无效下载。
-      if (isDesktopWallpaper) {
-        const [wallpaperWidth, wallpaperHeight] = String(wallpaperCandidate.resolution ?? '').split('x').map(Number);
-        const isLandscape = Number.isFinite(wallpaperWidth) && wallpaperWidth > wallpaperHeight && wallpaperHeight > 0;
-        if (!isLandscape) {
-          continue;
-        }
-      }
-
+      // 2. 跳过当前端本轮已展示的图片，避免重复下载。
       if (hasShownWallpaper(history, sourceUrl.href)) {
         continue;
       }
 
       // 3. 先确认图片本身能打开，首页再决定展示在线图或默认图。
-      const image = await loadWallpaperImage(fileUrl.href, signal);
+      const image = await loadWallpaperImage(sourceUrl.href, signal);
       if (!image) {
         // 图床加载失败时使用当前主题的默认图。
         return null;
       }
 
-      // 如果图床实际提供的图片与接口尺寸不一致，仍按加载后的尺寸判断。
-      const isIncompatibleDesktopImage = isDesktopWallpaper && image.naturalWidth <= image.naturalHeight;
-      if (isIncompatibleDesktopImage) {
+      // 避免竖图被桌面端横向裁切，或横图在手机上只剩中间一小块。
+      const matchesLayout = isDesktopWallpaper
+        ? image.naturalWidth > image.naturalHeight
+        : image.naturalHeight > image.naturalWidth;
+      if (!matchesLayout) {
         continue;
       }
 

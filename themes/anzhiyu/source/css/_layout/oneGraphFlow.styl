@@ -1,7 +1,75 @@
+// 手机顶栏共用底部播放器；独立音乐页有自己的播放器。
+#mobile-music-toggle
+  display: none
+
++maxWidth768()
+  body:not([data-type="music"]):has(#nav-music .aplayer-button)
+    // 文章底部的侧栏卡片层级为 99，固定顶栏需在卡片上方才能响应播放操作。
+    #page-header.nav-fixed #nav
+      z-index: 100
+
+    #mobile-music-toggle
+      display: grid
+      place-items: center
+      width: 40px
+      height: 44px
+      padding: 0
+      border: 0
+      color: var(--font-color)
+      background: transparent
+      cursor: pointer
+
+  // main.js 的 listenNavMusicPause 同步 playing，底部操作和切页后都读取同一状态。
+  #mobile-music-toggle .anzhiyu-icon-pause
+    display: none
+  body:has(#nav-music.playing) #mobile-music-toggle
+    .anzhiyu-icon-play
+      display: none
+    .anzhiyu-icon-pause
+      display: block
+
+// 滚到页底时“返回顶部”会展开到 70px，窄屏先收紧间距，避免开关盖住站名。
+@media (max-width: 419px)
+  body:not([data-type="music"]):has(#nav-music .aplayer-button)
+    #page-header.nav-fixed #nav
+      padding-inline: 8px
+      #nav-right > div
+        margin-left: clamp(0px, calc(25vw - 90px), 8px)
+
+@media (max-width: 359px)
+  body:not([data-type="music"]):has(#nav-music .aplayer-button)
+    #page-header #nav
+      padding-inline: 8px
+      #nav-right > div
+        margin-left: 0
+    #page-header.nav-fixed #nav
+      #site-name .title
+        font-size: 1rem
+      #mobile-music-toggle
+        width: 32px
+      #nav-right .nav-button:not(#nav-totop) > a
+        width: 30px
+      #nav-totop.long, #nav-totop.long a, #nav-totop.long #percent
+        max-width: 60px
+
 if hexo-config('index_img')
   #nav
     +maxWidth768()
       background: var(--anzhiyu-card-bg) !important;
+  // 手机首页顶部透出壁纸；滚动后 main.js 添加 nav-fixed，恢复原有导航底色。
+  #page-header.full_page:not(.nav-fixed) > #nav
+    +maxWidth768()
+      background: transparent !important;
+      // 站名继承 custom.css 中 #site-name 的彩色光晕，另加暗边保证浅色壁纸上的可读性。
+      #site-name .title
+        color: #fff !important;
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55));
+      .back-home-button > i,
+      #mobile-music-toggle > i,
+      #nav-right > .nav-button > a > i,
+      #toggle-menu > a > i
+        color: #fff !important;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, .65);
   #page-header #nav #site-name, #page-header #nav #toggle-menu,#page-header:not(.not-top-img) #nav .back-home-button
     +maxWidth768()
       color: var(--font-color) !important;

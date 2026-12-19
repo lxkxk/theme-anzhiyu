@@ -31,6 +31,11 @@ nav#nav
         .nav-button.only-home#travellings_button(title='随机前往一个开往项目网站')
           a.site-page(onclick='anzhiyu.totraveling()', title='随机前往一个开往项目网站', href='javascript:void(0);', rel='external nofollow', data-pjax-state='external')
             i.anzhiyufont.anzhiyu-icon-train
+      if theme.nav_music.enable
+        //- 手机顶栏复用左下角播放器的开关，不创建第二个音频实例。
+        button#mobile-music-toggle(type="button" aria-label="播放或暂停音乐" aria-controls="nav-music" onclick="anzhiyu.musicToggle()")
+          i.anzhiyufont.anzhiyu-icon-play(aria-hidden="true")
+          i.anzhiyufont.anzhiyu-icon-pause(aria-hidden="true")
       .nav-button#randomPost_button
         a.site-page(onclick='toRandomPost()', title='随机前往一个文章', href='javascript:void(0);')
           i.anzhiyufont.anzhiyu-icon-dice
