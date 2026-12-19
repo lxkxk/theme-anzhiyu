@@ -1,22 +1,13 @@
-#album
-  - let album_background = 'https://bu.dusays.com/2026/05/07/69fc7e74c9b89.jpg'
-  .author-content.author-content-item.album.single(style=`${album_background ? `background: url(${album_background}) top / cover no-repeat;` : ""}`)
-    .card-content
-      .author-content-item-tips 相册集
-      span.author-content-item-title 这里是我的相册集哦😯
-      .content-bottom
-        .tips 每一张照片都是一次美好的记忆。
-      .banner-button-group
-        a.banner-button(onclick='pjax.loadUrl("/about/")')
-          i.anzhiyufont.anzhiyu-icon-arrow-circle-right(style='font-size: 1.5rem')
-          span.banner-button-text 关于本人
-  .card-album
-    each i in site.data.album
-      .card(onclick=`pjax.loadUrl("${i.path_name}")`)
-        img.card_cover(src=i.cover)
-        .card__content
-          p.card__category=i.class_name
-          h3.card__heading=i.description
-    .album-content-nocover
-    .album-content-nocover
-    .album-content-nocover
+//- 封面不承载说明文字，新增分类自动按两列换行。
+#album.journal-albums
+  .journal-heading
+    h1=page.title
+    span(lang='en') Albums
+    a(href=url_for('/about/')) 关于我
+  .journal-album-grid
+    each album in site.data.album
+      a.journal-album(href=url_for(album.path_name + '/'))
+        .journal-photo
+          img.no-lightbox.nolazyload(src=url_for(album.preview || album.cover) alt=album.class_name)
+        h2=album.class_name
+        p=album.description

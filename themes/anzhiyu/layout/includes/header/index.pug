@@ -42,7 +42,9 @@ header#page-header(class=`${isHomeClass}` style=home_index_img_bg)
         #post-top-cover
           img#post-top-bg(class='nolazyload' src=bg_img)
 
-    else if is_home() 
+    else if journalHome
+      include ../journal/hero.pug
+    else if is_home()
       #site-info
         h1#site-title=site_title
         if theme.subtitle.enable

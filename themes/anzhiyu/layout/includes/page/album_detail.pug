@@ -2,20 +2,34 @@
   each i in site.data.album
     - let path_name = (is_current(i.path_name)) ? true : false
     - type = i.type
-    - let album_detail_background = i.top_background
     - let album_detail_top_link = i.top_link
-    - let album_detail_top_btn_text = i.top_btn_text
     if (path_name && i.album_list)
-      .author-content.author-content-item.album.single(style=`${album_detail_background ? `background: url(${album_detail_background}) top / cover no-repeat;` : ""}`)
-        .card-content
-          .author-content-item-tips 相册集
-          span.author-content-item-title=i.class_name
-          .content-bottom
-            .tips=i.description
-          .banner-button-group
-            a.banner-button(onclick=`pjax.loadUrl("${url_for(album_detail_top_link ? album_detail_top_link : '/about')}")`, data-pjax-state)
-              i.anzhiyufont.anzhiyu-icon-arrow-circle-right(style='font-size: 1.5rem')
-              span.banner-button-text=album_detail_top_btn_text ? album_detail_top_btn_text : "关于我"
+      .journal-album-intro
+        a(href=url_for(album_detail_top_link || '/album/')) ‹ #{i.top_btn_text || '返回'}相册集
+        h1=i.class_name
+        p=i.description
+      //- 两种相册分别使用瀑布流和异步图库。用静态锚点展示命中故事，不依赖插件的排序和加载时机。
+      each entry in i.album_list
+        if entry.story && entry.image && entry.image.length
+          - const story = entry.story
+          - const original = entry.image[(story.photo || 1) - 1] || entry.image[0]
+          article.journal-focus(id=story.id)
+            a(href=original data-fancybox=`story-${story.id}` data-caption=story.text)
+              img.no-lightbox.nolazyload(src=url_for(story.preview || original) alt=story.title loading='lazy')
+            div
+              time(datetime=date(entry.date, 'YYYY-MM-DD'))=date(entry.date, 'YYYY.MM.DD')
+              h2=story.title
+              p=story.text
+              a(href=url_for(i.path_name + '/'))=i.class_name
+      //- PJAX 先执行脚本再用 pushState 写入 hash；下一帧再读取，补上不会触发的原生 :target 定位。
+      script.
+        requestAnimationFrame(() => {
+          const story = document.getElementById(location.hash.slice(1));
+          if (story && story.classList.contains('journal-focus') && !story.matches(':target')) {
+            story.classList.add('is-current');
+            story.scrollIntoView({ block: 'start' });
+          }
+        });
       section.timeline.page-1
         if type == 1
           ul#waterfall.list
@@ -27,7 +41,7 @@
                       .album-container-img
                         each iten, indey in item.image
                           a.album-content-img(href=item.image[indey], target="_blank", data-fancybox="gallery", data-caption="")
-                            img(src=item.image[indey])
+                            img(src=item.image[indey] alt=item.content)
                         .album-content-noimg
                         .album-content-noimg
                         .album-content-noimg
@@ -86,4 +100,3 @@
                   i.anzhiyufont.anzhiyu-icon-arrow-down
               else 
                 #album_detail_gallery_load_more
-

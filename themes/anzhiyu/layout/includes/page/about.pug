@@ -12,6 +12,18 @@ if site.data.about
     - let crrItem = careers.item
     - let avatarSkills = item.avatarSkills
     #about-page
+      //- 先读经历，再浏览头像标签、技能和其他资料。未配置 introduction 时保留原开头。
+      if item.introduction && item.introduction.length
+        section.journal-about
+          div
+            .journal-heading
+              h1 关于我
+              span(lang='en') About
+            h2 你好，我是 #{aboutName}。
+            each paragraph in item.introduction
+              p=paragraph
+          if item.portrait
+            img.no-lightbox.nolazyload(src=url_for(item.portrait) alt=item.portrait_alt)
       .author-box
         if avatarSkills
           .author-tag-left
@@ -23,8 +35,9 @@ if site.data.about
           .author-tag-right
             each item in avatarSkills.right
               span.author-tag=item
-      p.p.center.logo.large 关于我
-      p.p.center.small=subtitle
+      if !item.introduction || !item.introduction.length
+        p.p.center.logo.large 关于我
+        p.p.center.small=subtitle
       .author-content
         .author-content-item.myInfoAndSayHello
           .title1 你好，很高兴认识你👋

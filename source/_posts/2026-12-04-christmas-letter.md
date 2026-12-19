@@ -6,9 +6,7 @@ description: 信封上没写地址，只写了「刚好路过这里的你」。
 cover: /static/christmas-letter-2026.webp
 # 正文直接展示可点击的信封，首页仍使用文章封面。
 top_img: false
-# 文章列表和首页推荐按各自的权重排序，圣诞信排在「每日新闻」前。
-sticky: 6
-top_group_index: 6
+# 首页活动由 home_top.banner 单独管理，来信按普通文章收录。
 categories:
   - 生活日常
 tags:

@@ -1,26 +1,26 @@
 menu:
+  首页: /
+  生活: /dailyPhoto/
+  摄影: /wordScenery/
+  作品: /#works
+  关于: /about/
   文章:
     隧道: /archives/ || anzhiyu-icon-box-archive
     分类: /categories/ || anzhiyu-icon-shapes
     标签: /tags/ || anzhiyu-icon-tags
 
-  # 友链:
-  网站:
+  更多:
     友人帐: /link/ || anzhiyu-icon-link
     时间线: /update/ || anzhiyu-icon-book
     # 朋友圈: /fcircle/ || anzhiyu-icon-artstation
     故事: /story/ || anzhiyu-icon-envelope
     # 统计: /charts/ || anzhiyu-icon-link
     留言板: /comments/ || anzhiyu-icon-envelope
-
-  我的:
     音乐馆: /music/ || anzhiyu-icon-music
     # 追番页: /bangumis/ || anzhiyu-icon-bilibili
     相册集: /album/ || anzhiyu-icon-images
     小空调: /air-conditioner/ || anzhiyu-icon-fan
 
-  关于:
-    关于本人: /about/ || anzhiyu-icon-paper-plane
     即刻: /essay/ || anzhiyu-icon-lightbulb
     随便逛逛: javascript:toRandomPost() || anzhiyu-icon-shoe-prints1
 
@@ -1123,7 +1123,7 @@ home_top:
     swiper_css: /css/swiper.min.css #swiper css依赖
     swiper_js: /js/swiper/swiper.min.js #swiper js依赖
   banner:
-    # 圣诞来信占首页主推荐卡，同时在站名下显示入口。
+    # 个人首页的信封和推荐卡共用此开关。改为 false 后重新构建，文章及归档不受影响。
     show_in_hero: true
     tips: 信封上没写地址，只写了「刚好路过这里的你」。
     title: 你有一封未拆的信
@@ -1296,14 +1296,15 @@ inject:
     # 自定义css
     # - <link rel="stylesheet" href="/css/custom.css" media="defer" onload="this.media='all'">
     - <link rel="stylesheet" href="/css/home.css"> # 首页文章卡片擦亮效果
+    - <link rel="stylesheet" href="/static/journal.css"> # 个人首页、相册和作者介绍
     - <link rel="stylesheet" href="/static/essay-style.css"> # 即刻短文
 
   bottom:
     # 自定义js
     # - <script src="/js/xxx"></script>
-    # themes\anzhiyu\source\js\mobile-wallpaper.js--ENABLE_MOBILE_WALLPAPER_API -- 改为 false 后，移动端首页使用原来的浅色和深色默认壁纸
+    # mobile-wallpaper.js 关闭随机壁纸时，个人首页使用 home.yml 首图，原主题首页使用浅色和深色默认壁纸。
     # - <script async data-pjax src="/js/imgloaded.js?1"></script> # 首页图片渐进式加载
-    - <script async src="/js/imgloaded.js?4"></script> # 首页图片渐进式加载
+    - <script async src="/js/imgloaded.js?5"></script> # 首页图片渐进式加载
     # ECharts 文件留作以后绘制统计图使用。启用时在需要它的页面单独引用 /js/charts/echarts.min.js。
     # - <script src="js/charts/echarts.min.js"></script> # 统计页面
     # 自定义 SVG 图标脚本随站点发布。主题的字体图标由下方 CDN.option.ali_iconfont_css 引入。

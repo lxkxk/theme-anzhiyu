@@ -1,0 +1,95 @@
+//- 只渲染首页预览，文章、照片及永久地址仍由原数据源管理。
+include ./icons.pug
+-
+  // 以稳定的故事 id 关联两个相册，避免新增照片后按下标取错记录。
+  const stories = new Map()
+  for (const album of site.data.album || []) {
+    for (const entry of album.album_list || []) {
+      if (!entry.story || !entry.image?.length) {
+        continue
+      }
+      const story = entry.story
+      stories.set(story.id, {
+        ...story,
+        date: entry.date,
+        path: `${album.path_name}/#${story.id}`,
+        image: story.preview || entry.image[(story.photo || 1) - 1] || entry.image[0]
+      })
+    }
+  }
+  const getStories = (ids = []) => ids.map(id => stories.get(id)).filter(Boolean)
+  const life = getStories(journal.life)
+  const photos = getStories(journal.photos)
+
+  // 按文章源文件找生成地址，不拼接易变的日期。独立推荐的文章不重复占据近期文字区域。
+  const posts = site.posts.sort('-date').toArray()
+  const articlePaths = new Map(posts.map(post => [post.source, post.path]))
+  const resolveLinks = (items = []) => items.map(item => ({
+    ...item,
+    path: item.path || articlePaths.get(`_posts/${item.post}.md`)
+  })).filter(item => item.path)
+  const works = resolveLinks(journal.works)
+  const resources = resolveLinks(journal.resources)
+  const featured = new Set([...works, ...resources].map(item => url_for(item.path)))
+  if (journalEvent) {
+    featured.add(url_for(journalEvent.link))
+  }
+  const writing = posts.filter(post => !featured.has(url_for(post.path))).slice(0, journal.writing_limit)
+
+mixin journalHeading(title, english, more, link)
+  .journal-heading
+    h2=title
+    span(lang='en')=english
+    if link
+      a(href=url_for(link))
+        = more
+        +journalIcon('arrow')
+
+.journal-feed
+  section#life.journal-section
+    +journalHeading('最近的生活', 'Life', '全部相册', '/album/')
+    .journal-grid
+      each story in life
+        a.journal-story(href=url_for(story.path))
+          .journal-photo
+            img.nolazyload(src=url_for(story.image) alt=story.title loading='lazy')
+          .journal-caption
+            h3=story.title
+            time(datetime=date(story.date, 'YYYY-MM-DD'))=date(story.date, 'YYYY.MM')
+          p=story.text
+    if journalEvent
+      a.journal-feature(href=url_for(journalEvent.link))
+        img.nolazyload(src=url_for(journalEvent.image) alt='' loading='lazy')
+        strong=journalEvent.title
+        span=journalEvent.tips
+        +journalIcon('arrow')
+  if photos.length
+    section#photography.journal-section
+      +journalHeading('镜头里的世界', 'Photography', '更多风景', '/wordScenery/')
+      .journal-landscapes
+        each story in photos
+          a.journal-photo(href=url_for(story.path))
+            img.nolazyload(src=url_for(story.image) alt=story.text loading='lazy')
+            span=story.title
+              +journalIcon('out')
+  section#works.journal-section
+    +journalHeading('最近折腾的东西', 'Projects')
+    .journal-grid
+      each item in works
+        a.journal-work(href=url_for(item.path) target=item.new_tab ? '_blank' : null rel=item.new_tab ? 'noopener' : null)
+          +journalIcon(item.icon)
+          +journalIcon('out')
+          h3=item.title
+          p=item.description
+  if writing.length
+    section#writing.journal-section
+      +journalHeading('最近写下的文字', 'Notes', '全部文章', '/archives/')
+      each post in writing
+        a.journal-note(href=url_for(post.path))
+          time(datetime=date(post.date, 'YYYY-MM-DD'))=date(post.date, 'YYYY.MM.DD')
+          span=post.title
+          +journalIcon('out')
+  nav.journal-resources(aria-label='资源与其他入口')
+    each item in resources
+      a(href=url_for(item.path))=item.title
+        +journalIcon('out')

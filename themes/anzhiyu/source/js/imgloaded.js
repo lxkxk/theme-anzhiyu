@@ -102,7 +102,7 @@
     },
   };
 
-  // 每个首页页头对应一次访问。切换主题时沿用已选的在线图，默认图则跟随主题。
+  // 每个页头对应一次首页访问。切换主题保留已选在线图，个人首页的首图由 picture 管理。
   let activeWallpaperVisit = null;
 
   const HOME_VISIT_STORAGE_KEYS = {
@@ -147,6 +147,10 @@
   function initProgressiveLoad(target, wallpaperImage = null) {
     const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     target.querySelector('.pl-container')?.remove();
+    // 个人首页由 journal/hero.pug 的 picture 提供首图和失败兜底，不再重复请求主题默认壁纸。
+    if (!wallpaperImage && target.querySelector('.journal-cover')) {
+      return;
+    }
     executeLoad(ldconfig[currentTheme], target, wallpaperImage);
   }
 

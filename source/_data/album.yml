@@ -6,6 +6,8 @@
   top_btn_text: 返回
   top_background: https://bu.dusays.com/2026/05/07/69fc7e74c9b89.jpg
   cover: https://bu.dusays.com/2026/05/07/69fc7eedb6719.jpg
+  # story 是可选的首页精选。id 用于深链接，preview 是本地缩略图；photo 从 1 开始，默认第一张。
+  preview: /static/journal/home.webp
   album_list:
     - date: 2026-11-1
       content: 展示厨艺-番茄炖牛腩
@@ -31,6 +33,12 @@
     #     - https://bu.dusays.com/2026/08/23/6a8ab16c83a04.png
     - date: 2026-07-20
       content: 经过数日打造的小家 -- 2026-07
+      story:
+        id: home
+        title: 我的小家
+        text: 花了好些天，终于把家装成了喜欢的样子。
+        preview: /static/journal/home.webp
+        photo: 2
       image: 
         - https://bu.dusays.com/2026/08/23/6a8ab190eb80a.jpg
         - https://bu.dusays.com/2026/12/13/6b1e20835ec9f.jpg
@@ -85,6 +93,11 @@
         - https://bu.dusays.com/2026/05/06/69fb45223808d.jpg
     - date: 2024-08-24
       content: 终于看到了邓紫棋的演唱会，邓紫棋也是一个被爱伤过的女孩 -- 2024-08
+      story:
+        id: concert
+        title: 音乐现场
+        text: 终于在现场，听到了邓紫棋唱歌。
+        preview: /static/journal/concert.webp
       image:
         - https://bu.dusays.com/2026/05/06/69fb4534399e2.jpg
 
@@ -94,6 +107,7 @@
   description: 18岁时的梦想是走遍世界每个角落，工作后的我发现想多了，只能尽力🌇。
   cover: https://bu.dusays.com/2026/05/06/69fb47b0c9348.png
   top_background: https://bu.dusays.com/2026/05/07/69fc7e74c9b89.jpg
+  preview: /static/journal/jinan.webp
   rowHeight: 220
   limit: 10
   lazyload: true
@@ -104,6 +118,11 @@
   album_list:
     - date: 2026-07-18 18:30:00
       content: 36° 夏 --2026-07
+      story:
+        id: jinan
+        title: 济南的夏天
+        text: 36°C 的傍晚，太阳落在了山那边。
+        preview: /static/journal/jinan.webp
       address: 济南市
       image:
         - https://bu.dusays.com/2026/08/23/6a8ab18ad57b5.jpg
@@ -114,11 +133,21 @@
         - https://bu.dusays.com/2026/05/07/69fc7fd983100.jpg
     - date: 2025-01-01 00:00:00
       content: 天津站跨年夜--2025-01
+      story:
+        id: tianjin
+        title: 天津跨年
+        text: 为了看零点的气球，专门跑了一趟天津世纪钟。
+        preview: /static/journal/tianjin.webp
       address: 天津市
       image:
         - https://bu.dusays.com/2026/05/07/69fc7fd84f117.jpg
     - date: 2024-05-03 18:00:00
       content: 烟台到大连的海上--2024-05
+      story:
+        id: at-sea
+        title: 从烟台到大连
+        text: 在海上，看太阳慢慢靠近海平面。
+        preview: /static/journal/at-sea.webp
       address: 山东-烟台
       image:
         - https://bu.dusays.com/2025/09/15/68c77e60b2e9e.jpg
@@ -141,6 +170,11 @@
         - https://bu.dusays.com/2026/05/07/69fc80f38320f.jpg
     - date: 2021-05-01
       content: 大明湖夜游--2021-05
+      story:
+        id: daming
+        title: 夜游大明湖
+        text: 柳枝垂在湖面，岸边的灯都亮了。
+        preview: /static/journal/daming.webp
       address: 济南市
       image:
         - https://bu.dusays.com/2026/05/07/69fc7fd8e31fc.jpg

@@ -1,0 +1,41 @@
+# 首页内容。关闭后恢复主题原首页，同时需移除菜单的 /#works；节日入口由 _config.anzhiyu.yml 的 home_top.banner 管理。
+enable: true
+intro: 在济南写代码，也记录生活。
+interests: 前端开发者，喜欢拍风景、听现场，也喜欢把家一点点变成自己想要的样子。
+# 首访和随机图不可用时展示的湖边日落，来自 album.yml 的北京相册记录。
+cover: /static/journal/lake.webp
+mobile_cover: /static/journal/lake-mobile.webp
+links:
+  - { title: 关于我, path: /about/, icon: user }
+  - { title: 生活相册, path: /album/, icon: camera }
+  - { title: 我的作品, path: '#works', icon: code }
+
+# 按下面的顺序引用 album.yml 中的 story.id。新增记录或调整相册顺序不影响链接。
+life: [home, concert, tianjin]
+photos: [jinan, at-sea, daming]
+
+# 外链或体验页填 path，站内文章填文件名（不含 .md），由 Hexo 解析实际地址。
+works:
+  - title: 手势粒子
+    description: 用手势变换 3D 粒子的形状和颜色。
+    icon: spark
+    path: /custom-pages/liziV2.html
+    new_tab: true # 独立体验页不经过博客的 PJAX 导航。
+  - title: 开源工具手记
+    description: 我在用的六个开源项目，附安装步骤。
+    icon: code
+    post: 2026-11-14-一些好用的开源项目
+  - title: 桌面小空调
+    description: 在浏览器里开一台能调温的小空调。
+    icon: snow
+    path: /air-conditioner/
+
+# 已单独展示的文章不再占用近期文字的预览位，全部文章始终可从归档访问。
+writing_limit: 5
+resources:
+  - { title: 每日新闻, post: 2025-08-04-60s读懂世界 }
+  - { title: 必装软件, post: 2026-01-12-一些好用的软件 }
+  - { title: 音乐馆, path: /music/ }
+  - { title: 即刻, path: /essay/ }
+  - { title: 时间线, path: /update/ }
+  - { title: 友人帐, path: /link/ }

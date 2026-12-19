@@ -1,0 +1,30 @@
+//- 首访使用本地照片；imgloaded.js 在回访时把成功加载的随机图叠在它上面。
+include ./icons.pug
+picture.journal-cover
+  if journal.mobile_cover
+    source(media='(max-width: 767px)' srcset=url_for(journal.mobile_cover))
+  img.nolazyload(src=url_for(journal.cover) alt='' fetchpriority='high')
+.journal-intro
+  .journal-byline
+    +journalIcon('sun')
+    span=journal.intro
+  h1.journal-title 你好，我是 #[em= config.author]#[span 。]
+  p.journal-bio=journal.interests
+  nav.journal-links(aria-label='个人主页快捷入口')
+    each item in journal.links
+      a(href=url_for(item.path))
+        +journalIcon(item.icon)
+        span=item.title
+  if theme.subtitle.enable
+    - var loadSubJs = true
+    .journal-quote(aria-hidden='true')
+      span#subtitle
+if journalEvent
+  a.journal-letter(href=url_for(journalEvent.link))
+    img.nolazyload(src=url_for(journalEvent.image) alt='' width='64' height='50')
+    span
+      strong=journalEvent.title
+      small=journalEvent.tips
+    +journalIcon('arrow')
+a.journal-down(href='#life' aria-label='浏览最近的生活')
+  +journalIcon('down')

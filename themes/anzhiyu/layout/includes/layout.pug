@@ -3,6 +3,14 @@
 - var hideAside = !theme.aside.enable || page.aside === false ? 'hide-aside' : ''
 - var pageType = is_post() ? 'post' : 'page'
 
+//- 个人首页仅接管根路径；文章、分页和其他主题页面继续走原布局。
+- const journal = site.data.home
+- const journalHome = is_current('/') && journal && journal.enable
+- const homeBanner = theme.home_top.banner
+- const showJournalEvent = journalHome && theme.home_top.enable && homeBanner?.show_in_hero
+- const journalEvent = showJournalEvent ? homeBanner : null
+- const journalPage = ['album', 'album_detail', 'about'].includes(page.type)
+
 doctype html
 html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside)
   head
@@ -18,12 +26,12 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
     if (theme.mourn.enable && is_home_first_page())
       include ./mourn.pug
     if page.type !== '404'
-      #body-wrap(class=pageType)
+      #body-wrap(class=[pageType, { 'journal-home': journalHome, 'journal-page': journalPage }])
         include ./header/index.pug
         main#blog-container
-          if (is_home())
+          if is_home() && !journalHome
             include ./bbTimeList.pug
-          if is_current("/")
+          if is_current("/") && !journalHome
             include ./top/top.pug
           if page.top_single
             - let background = page.top_single_background
@@ -48,7 +56,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
               div!= body
             else
               block content
-              if theme.aside.enable && page.aside !== false
+              if !journalHome && theme.aside.enable && page.aside !== false
                 include widget/index.pug
 
         - var footerBg = theme.footer_bg
