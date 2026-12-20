@@ -10,6 +10,7 @@ comments: false
 
 1. 增加一些圣诞元素
 2. 给网站装修一下~
+3. 优化一些已知问题
 
 <!-- endtimeline  -->
 

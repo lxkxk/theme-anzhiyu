@@ -38,10 +38,10 @@ works:
     description: 我在用的六个开源项目，附安装步骤。
     icon: code
     post: 2026-11-14-一些好用的开源项目
-  - title: 桌面小空调
-    description: 在浏览器里开一台能调温的小空调。
-    icon: snow
-    path: /air-conditioner/
+  - title: 实用软件
+    description: 换电脑时，我会先装这几款软件。
+    icon: apps
+    post: 2026-01-12-一些好用的软件
 
 # 桌面首页文字列表下方的快捷入口，不参与文章去重。
 resources:
