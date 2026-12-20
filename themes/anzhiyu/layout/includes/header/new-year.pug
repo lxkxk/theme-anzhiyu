@@ -9,7 +9,7 @@ svg#new-year-postmark(viewBox="0 0 320 116" aria-hidden="true" xmlns="http://www
             path(d=ray % 2 ? 'M0 -13V-24' : 'M0 -18V-34' stroke=ray % 2 ? '#ffae87' : '#ffe29c' stroke-width="1.8")
             circle(cy=ray % 2 ? -30 : -40 r="1.4" fill="#fff6cd")
       path(d="M0 -8Q1 -1 6 0Q1 1 0 8Q-1 1 -6 0Q-1 -1 0 -8" fill="#fff1b9")
-  g(transform="translate(160 62) rotate(-9)" stroke="#ffe0a0" fill="none")
+  g.year-seal(transform="translate(160 62) rotate(-9)" stroke="#ffe0a0" fill="none")
     each offset in [-7, 0, 7]
       path(d="M-86 0q10 -6 22 0t24 0M40 0q12 -6 24 0t22 0" transform='translate(0 ' + offset + ')' stroke-width="1.6")
     circle(r="43" fill="#951f2e" stroke-width="2")
@@ -19,6 +19,24 @@ svg#new-year-postmark(viewBox="0 0 320 116" aria-hidden="true" xmlns="http://www
       text(y="-16" font-size="10" letter-spacing="2") NEW
       text(y="9" font-size="25" font-weight="bold") 2027
       text(y="27" font-size="10" letter-spacing="2") YEAR
+  //- 春节斗方与元旦邮戳共用中心点，换印章时保持点击区域不变。
+  g.spring-seal(transform="translate(160 62)" stroke="#ffe29c" fill="none")
+    each direction in [1, -1]
+      g(transform='scale(' + direction + ' 1)')
+        path(d="M53 0H82m-26 -5h12a5 5 0 1 0 -5 -5m-7 15h12a5 5 0 1 1 -5 5" stroke-width="1.7" stroke-linecap="round")
+        path(d="M86 0l5 -4 5 4 -5 4Z" fill="#ffcf76")
+    g(transform="rotate(45)")
+      rect(x="-36" y="-36" width="72" height="72" rx="6" fill="#b91620" stroke-width="2")
+      rect(x="-32" y="-32" width="64" height="64" rx="3" fill="#cf231d")
+      path(d="M-28 -20V-28H-20M20 -28H28V-20M28 20V28H20M-20 28H-28V20" stroke-width="2")
+    text(y="14" text-anchor="middle" font-family="KaiTi, LXGW WenKai, serif" font-weight="bold" font-size="41" fill="#ffe6a2" stroke="none") 福
+//- 邀请语与印章共用同一个按钮，点文字也可以放烟花。
+button.new-year-trigger(type="button" aria-label="点亮新年烟花" title="点亮新年烟花")
+  span.new-year-invite(aria-hidden="true")
+    span.new-year-label
+    svg(viewBox="0 0 54 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round")
+      path(d="M50 3C49 16 35 18 33 11C30 1 54 9 30 21Q20 26 5 27M13 19L4 27L15 31")
+span.new-year-wish(role="status" aria-atomic="true")
 style.
   #site-info > #new-year-postmark {
     display: none;
@@ -32,34 +50,308 @@ style.
     filter: drop-shadow(0 2px 5px #31112166);
   }
   #site-info > #new-year-postmark.is-active { display: block; }
+  #new-year-postmark:not(.is-spring) .spring-seal,
+  #new-year-postmark.is-spring .year-seal { display: none; }
+  @media (max-width: 460px) {
+    #new-year-postmark.is-spring + .new-year-trigger .new-year-label {
+      display: block;
+      white-space: pre-line;
+      text-align: left;
+      line-height: 1.25;
+    }
+  }
+  #site-info .new-year-trigger {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px + min(13.5vw, 5.4vh, 54px));
+    left: 50%;
+    transform: translate(-50%, 50%);
+    width: clamp(44px, min(23vw, 9.2vh), 92px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #site-info #new-year-postmark.is-active + .new-year-trigger { display: block; }
+  #site-info .new-year-invite {
+    position: absolute;
+    left: 74%;
+    bottom: calc(100% + 20px);
+    width: max-content;
+    color: #fff5d9;
+    font: 600 clamp(14px, 4vw, 18px)/1.5 "LXGW WenKai", KaiTi, cursive;
+    white-space: nowrap;
+    transform: rotate(-8deg);
+    text-shadow: 0 1px 3px #321a22, 0 1px 7px #321a22;
+  }
+  #site-info .new-year-invite svg {
+    position: absolute;
+    top: 100%;
+    left: -6px;
+    width: 48px;
+    height: 30px;
+    filter: drop-shadow(0 1px 2px #321a22);
+  }
+  #site-info .new-year-trigger.is-playing .new-year-invite {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  @media (max-height: 420px) {
+    #site-info .new-year-invite { left: 145%; bottom: 65%; font-size: 14px; }
+    #site-info .new-year-invite svg { left: -20px; width: 34px; height: 20px; }
+  }
+  #site-info .new-year-trigger:is(:hover, :focus-visible) {
+    outline: 2px solid #fff0bc;
+    box-shadow: 0 0 20px #ffb64c;
+  }
+  #site-info .new-year-wish {
+    position: absolute;
+    bottom: calc(100% + min(29vw, 11.6vh, 116px) + 22px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 88vw;
+    text-align: center;
+    text-wrap: balance;
+    font-size: clamp(15px, 4vw, 20px);
+    line-height: 1.55;
+    color: #fff1ce;
+    text-shadow: 0 2px 5px #201428;
+    pointer-events: none;
+  }
+  #site-info .new-year-wish:not(:empty) {
+    padding: 7px 16px;
+    border-radius: 18px;
+    background: #241428bd;
+    box-shadow: inset 0 0 0 1px #ffe2a066;
+  }
+  @media (max-width: 768px) {
+    #site-info .new-year-wish { white-space: pre-line; }
+  }
+  @media (max-height: 510px) {
+    #site-info .new-year-wish { bottom: auto; top: 100%; font-size: 14px; }
+  }
+  #page-header .new-year-sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(#110e2a80, #190f280f);
+    pointer-events: none;
+  }
   @media (prefers-reduced-motion: no-preference) {
+    #site-info .new-year-trigger:not(.is-playing) .new-year-invite svg {
+      animation: new-year-point 1.8s ease-in-out infinite;
+    }
+    #site-info .new-year-invite { transition: opacity .25s; }
+    #site-info .new-year-trigger.is-playing .new-year-invite {
+      transition: opacity .25s, visibility 0s .25s;
+    }
+    #new-year-postmark.is-active { animation: new-year-glow 3s ease-in-out infinite; }
+    .new-year-wish:not(:empty) { animation: new-year-message 5s both; }
     #new-year-postmark .new-year-burst {
       animation: new-year-bloom 1.8s ease-out .45s 2 both;
     }
     #new-year-postmark > g:nth-of-type(2) .new-year-burst { animation-delay: 1.1s; }
+  }
+  @keyframes new-year-point {
+    50% { transform: translate(-3px, 3px) rotate(-4deg); }
+  }
+  @keyframes new-year-glow {
+    50% { filter: drop-shadow(0 0 8px #ffc566cc); }
+  }
+  @keyframes new-year-message {
+    0%, 100% { opacity: 0; }
+    18%, 86% { opacity: 1; }
   }
   @keyframes new-year-bloom {
     0% { transform: scale(.05); opacity: 0; }
     24% { opacity: 1; }
     100% { transform: scale(1.16); opacity: 0; }
   }
-//- PJAX 回到首页时重新判断北京时间，离开时取消边界定时器。
+//- PJAX 回到首页时重新判断北京时间，离开时释放动画和定时器。
 script(data-pjax).
   (() => {
     const stamp = document.getElementById('new-year-postmark')
-    if (!stamp) return
-    const start = Date.parse('2026-12-26T00:00:00+08:00')
-    const end = Date.parse('2027-01-04T00:00:00+08:00')
+    if (!stamp || stamp.dataset.ready) return
+    stamp.dataset.ready = 'true'
+    const trigger = stamp.nextElementSibling
+    const wish = trigger.nextElementSibling
+    // 按北京时间顺序配置，含开始时刻，不含结束时刻。年后不自动重复。
+    const festivals = [
+      {
+        id: 'newyear',
+        start: Date.parse('2026-12-26T00:00:00+08:00'),
+        end: Date.parse('2027-01-04T00:00:00+08:00'),
+        invite: '请你看场烟花 ~',
+        colors: ['#ffd078', '#ffedbd', '#d5b2ff'],
+        greetings: [
+          '2027，愿新的一年，\n有趣，有盼，无灾，无难。',
+          '愿去年所有的遗憾，\n都是今年惊喜的铺垫。',
+          '新的一年，记得多拍些照片，\n未来的你会喜欢。',
+          '很高兴，我们又一起\n绕太阳走了一圈。'
+        ]
+      },
+      {
+        id: 'spring',
+        start: Date.parse('2027-02-01T00:00:00+08:00'),
+        end: Date.parse('2027-02-15T00:00:00+08:00'),
+        invite: '新年好呀，\n放个烟花吧 ~',
+        colors: ['#ff493b', '#ffd35a', '#ff7151', '#ffea97'],
+        greetings: [
+          '祝你新春快乐，\n岁岁有欢喜，年年皆胜意。',
+          '愿你惦记的人，\n都能坐在同一桌吃顿饭。',
+          '别忘了拍张全家福，\n也记得把自己拍进去。',
+          '这朵烟花送给你，\n愿新岁平安，万事顺心。'
+        ]
+      }
+    ]
+    let currentFestival = null
+    let previous = -1
+    let sky
+    let frame
+    let expiry
     let timer
-    // 长时间开着首页也能自动切换，单次等待不超过浏览器定时器上限。
+
+    // 每轮只保留一张画布。快速连点时重新开始，避免叠加绘制。
+    function stopShow() {
+      cancelAnimationFrame(frame)
+      clearTimeout(expiry)
+      sky?.remove()
+      sky = null
+      wish.textContent = ''
+      trigger.classList.remove('is-playing')
+    }
+
+    function celebrate() {
+      if (!currentFestival) return
+      const { greetings, colors } = currentFestival
+      stopShow()
+      // 只在本轮烟花和寄语展示期间隐藏邀请，连点后按最后一次点击重新计时。
+      trigger.classList.add('is-playing')
+      const choices = greetings.filter((_, index) => index !== previous)
+      const message = choices[Math.floor(Math.random() * choices.length)]
+      previous = greetings.indexOf(message)
+      wish.textContent = message
+      wish.getAnimations().forEach(animation => { animation.currentTime = 0 })
+      expiry = setTimeout(stopShow, 5000)
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+      sky = document.createElement('canvas')
+      sky.className = 'new-year-sky'
+      sky.setAttribute('aria-hidden', 'true')
+      const ctx = sky.getContext('2d')
+      if (!ctx) return
+      stamp.closest('#page-header').prepend(sky)
+      const width = sky.clientWidth
+      const height = sky.clientHeight
+      const mobile = width <= 768
+      const ratio = Math.min(devicePixelRatio, mobile ? 1.5 : 2)
+      sky.width = width * ratio
+      sky.height = height * ratio
+      ctx.scale(ratio, ratio)
+      ctx.lineCap = 'round'
+
+      // 发射时刻以秒计。错开两侧与中央的落点，竖屏降低粒子密度。
+      const shells = [.18, .82, .45, .12, .87, .29, .72].map((position, index) => ({
+        delay: index * .45,
+        x: width * position,
+        y: height * ([.15, .18, .12, .36, .34, .16, .14][index] + Math.random() * .025),
+        color: colors[index % colors.length],
+        sparks: Array.from({ length: mobile ? 54 : 104 }, () => {
+          const angle = Math.random() * Math.PI * 2
+          const radius = Math.min(width, height) * (.08 + Math.sqrt(Math.random()) * .19)
+          return { dx: Math.cos(angle) * radius, dy: Math.sin(angle) * radius, life: 1 + Math.random() * .65 }
+        })
+      }))
+
+      // 用真实经过时间计算轨迹，拖尾随阻力缩短，重力让余烬下落。
+      const startTime = performance.now()
+      function draw(now) {
+        const elapsed = (now - startTime) / 1000
+        ctx.clearRect(0, 0, width, height)
+        sky.style.opacity = Math.max(0, Math.min(1, elapsed * 3, (5 - elapsed) * 2))
+        for (const shell of shells) {
+          const age = elapsed - shell.delay
+          if (age < 0 || age > 2.3) continue
+          ctx.strokeStyle = shell.color
+          if (age < .65) {
+            ctx.globalAlpha = 1
+            ctx.lineWidth = 2
+            ctx.beginPath()
+            for (const offset of [0, .065]) {
+              const remaining = (1 - (age - offset) / .65) ** 2
+              ctx.lineTo(shell.x + (width / 2 - shell.x) * remaining, shell.y + (height - shell.y) * remaining)
+            }
+            ctx.stroke()
+            continue
+          }
+          const t = age - .65
+          // 爆开瞬间的柔光只绘制一次渐变，不对每颗粒子做阴影运算。
+          if (t < .55) {
+            const radius = Math.min(width, height) * (.06 + t * .32)
+            const flash = ctx.createRadialGradient(shell.x, shell.y, 0, shell.x, shell.y, radius)
+            flash.addColorStop(0, '#fffbe4')
+            flash.addColorStop(.25, shell.color + 'aa')
+            flash.addColorStop(1, shell.color + '00')
+            ctx.fillStyle = flash
+            ctx.globalAlpha = (1 - t / .55) ** 2
+            ctx.fillRect(shell.x - radius, shell.y - radius, radius * 2, radius * 2)
+          }
+          const tail = Math.max(0, t - .055)
+          const reach = 1 - Math.exp(-2.6 * t)
+          const trail = 1 - Math.exp(-2.6 * tail)
+          for (const spark of shell.sparks) {
+            if (t >= spark.life) continue
+            ctx.globalAlpha = 1 - (t / spark.life) ** 2
+            ctx.lineWidth = spark.life * (mobile ? 1.3 : 1.7)
+            ctx.beginPath()
+            ctx.moveTo(shell.x + spark.dx * trail, shell.y + spark.dy * trail + 52 * tail * tail)
+            ctx.lineTo(shell.x + spark.dx * reach, shell.y + spark.dy * reach + 52 * t * t)
+            ctx.stroke()
+          }
+        }
+        if (elapsed < 5) frame = requestAnimationFrame(draw)
+      }
+      frame = requestAnimationFrame(draw)
+    }
+    trigger.addEventListener('click', celebrate)
+    document.addEventListener('pjax:send', () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', syncPostmark)
+      window.removeEventListener('pageshow', syncPostmark)
+      stopShow()
+      trigger.removeEventListener('click', celebrate)
+      delete stamp.dataset.ready
+    }, { once: true })
+    // 仅本机可用 ?festival=spring 或 newyear 预览。线上始终按实际时间显示。
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    const previewId = local ? new URLSearchParams(location.search).get('festival') : null
+    const preview = festivals.find(item => item.id === previewId)
+    // 后台标签恢复时重新核对档期。1 月间隔超过浏览器单次定时上限，分段等待。
     function syncPostmark() {
       clearTimeout(timer)
       const now = Date.now()
-      stamp.classList.toggle('is-active', now >= start && now < end)
-      if (now < end) {
-        timer = setTimeout(syncPostmark, Math.min((now < start ? start : end) - now, 2147483647))
+      const next = festivals.find(item => now < item.end)
+      const active = preview || (next && now >= next.start ? next : undefined)
+      if (active !== currentFestival) {
+        stopShow()
+        previous = -1
+        currentFestival = active
+        stamp.classList.toggle('is-active', !!active)
+        stamp.classList.toggle('is-spring', active?.id === 'spring')
+        trigger.querySelector('.new-year-label').textContent = active?.invite || ''
+      }
+      if (!preview && next) {
+        const boundary = now < next.start ? next.start : next.end
+        timer = setTimeout(syncPostmark, Math.min(boundary - now, 2147483647))
       }
     }
+    document.addEventListener('visibilitychange', syncPostmark)
+    window.addEventListener('pageshow', syncPostmark)
     syncPostmark()
-    document.addEventListener('pjax:send', () => clearTimeout(timer), { once: true })
   })()
