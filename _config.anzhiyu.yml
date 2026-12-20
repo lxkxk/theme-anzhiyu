@@ -806,29 +806,8 @@ subtitle:
   # source: 3  调用今日诗词（简体） https://www.jinrishici.com/
   # subtitle 会先显示 source , 再显示 sub 的内容
   source: false
-  # 如果关闭打字效果，subtitle 只会显示 sub 的第一行文字
-  sub:
-    # - 生活明朗&#44;万物可爱&#44;人间值得&#44;未来可期.
-    - '热爱可抵漫长岁月...'
-    - '感受停在我发端的指尖'
-    - '如何瞬间冻结时间'
-    - '记住望着我坚定的双眼'
-    - '也许已经没有明天'
-    - '面对浩瀚的星海'
-    - '我们微小得像尘埃'
-    - '漂浮在一片无奈'
-    - '缘分让我们相遇乱世以外'
-    - '命运却要我们危难中相爱'
-    - '也许未来遥远在光年之外'
-    - '我愿守候未知里'
-    - '为你等待'
-    - '也许航道以外'
-    - '是醒不来的梦'
-    - '乱世以外'
-    - '相遇乱世以外'
-    - '生活不是电影'
-    - '再见容易再见难'
-    - '珍惜眼前人~'
+  # 首屏文案与停顿时长统一在 source/_data/journal.yml 的 subtitle 中维护。
+  sub: []
 # Loading Animation (加载动画)
 preloader:
   enable: true
@@ -1126,6 +1105,7 @@ home_top:
     # 圣诞来信占首页主推荐卡，同时在站名下显示入口。
     show_in_hero: true
     tips: 信封上没写地址，只写了「刚好路过这里的你」。
+    mobile_tips: 写给 「刚好路过这里的你~」
     title: 你有一封未拆的信
     image: /static/christmas-letter-2026.webp
     link: /christmas-letter-2026/

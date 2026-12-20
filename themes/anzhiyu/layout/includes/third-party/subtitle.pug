@@ -101,7 +101,14 @@ case source
       }
 
   default
-    - subContent = subContent.length ? subContent : new Array(config.subtitle)
+    //- 本地文案优先使用首页配置，未配置时保留主题的默认文案和停顿。
+    - const intro = site.data.journal?.subtitle || {}
+    - if (intro.sub?.length) subContent = intro.sub
+    - if (!subContent.length) subContent = [config.subtitle]
+    //- Typed.js 2.1 在末字显示后还会等一次打字和两次退字，随机间隔平均为设定速度的 1.25 倍。
+    - const extraDelay = Math.round((typeSpeed + 2 * backSpeed) * 1.25)
+    - const pause = intro.pause == null ? 700 : Math.max(0, intro.pause - extraDelay)
+    - const finalPause = intro.lastPause == null ? pause : Math.max(0, intro.lastPause - extraDelay)
     script.
       function subtitleType () {
         if (!{effect}) { 
@@ -110,7 +117,12 @@ case source
             startDelay: !{startDelay},
             typeSpeed: !{typeSpeed},
             loop: !{loop},
-            backSpeed: !{backSpeed}
+            backSpeed: !{backSpeed},
+            showCursor: true,
+            // Typed.js 在本回调之后开始计时，每轮第一句恢复普通停顿。
+            onStringTyped(index, instance) {
+              instance.backDelay = index === instance.strings.length - 1 ? !{finalPause} : !{pause}
+            }
           })
         } else {
           document.getElementById("subtitle").innerHTML = '!{subContent[0]}'

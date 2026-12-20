@@ -6,6 +6,13 @@ comments: false
 
 {% timeline 小站建设进程 %}
 
+<!-- timeline 2026-12-20 -->
+
+1. 增加一些圣诞元素
+2. 给网站装修一下~
+
+<!-- endtimeline  -->
+
 <!-- timeline 2026-11-29 -->
 
 - 增加随机背景

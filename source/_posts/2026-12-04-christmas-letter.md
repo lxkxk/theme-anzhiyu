@@ -1,6 +1,6 @@
 ---
 title: 收件人是你｜一封圣诞来信
-date: 2026-12-04 00:00:00
+date: 2026-12-20 00:00:00
 permalink: /christmas-letter-2026/
 description: 信封上没写地址，只写了「刚好路过这里的你」。
 cover: /static/christmas-letter-2026.webp
@@ -41,12 +41,11 @@ tags:
   list-style: none;
   box-shadow: 0 10px 24px rgb(14 28 49 / 16%);
 }
-#article-container .christmas-letter > summary::-webkit-details-marker,
-#article-container .christmas-letter__card > summary::-webkit-details-marker {
+#article-container .christmas-letter > summary::-webkit-details-marker {
   display: none;
 }
 #article-container .christmas-letter > summary:focus-visible,
-#article-container .christmas-letter__card > summary:focus-visible {
+#article-container .christmas-letter__card-link:focus-visible {
   outline: 3px solid #c98845;
   outline-offset: 4px;
 }
@@ -62,8 +61,8 @@ tags:
 .christmas-letter > summary:hover .christmas-letter__label {
   background: #733039;
 }
-:is(.christmas-letter, .christmas-letter__card):not([open]) .christmas-letter__close,
-:is(.christmas-letter, .christmas-letter__card)[open] .christmas-letter__open {
+.christmas-letter:not([open]) .christmas-letter__close,
+.christmas-letter[open] .christmas-letter__open {
   display: none;
 }
 #article-container .christmas-letter__paper {
@@ -77,8 +76,8 @@ tags:
   color: #36281f;
   box-shadow: 0 12px 28px rgb(56 34 18 / 12%);
 }
-/* 3D 入口和拆信入口共用封面，但各自控制下方的内容。 */
-#article-container .christmas-letter__card > summary {
+/* 各端共用封面右下角的贺卡链接。 */
+#article-container .christmas-letter__card-link {
   position: absolute;
   z-index: 1;
   top: var(--christmas-cover-height);
@@ -86,40 +85,10 @@ tags:
   transform: translateY(calc(-100% - var(--christmas-cover-inset)));
   background: #fff0d0;
   color: #4f2d2a;
-  cursor: pointer;
-  list-style: none;
+  text-decoration: none;
 }
-#article-container .christmas-letter__card > summary:hover {
+#article-container .christmas-letter__card-link:hover {
   background: #ffdeb0;
-}
-.christmas-letter__alternate {
-  display: inline-block;
-  margin: .7rem .6rem 0;
-  font-size: .875rem;
-}
-.christmas-letter__viewer {
-  position: relative;
-  overflow: hidden;
-  margin: .4rem .6rem 0;
-  border-radius: 12px;
-}
-#article-container .christmas-letter__viewer > iframe {
-  display: block;
-  width: 100%;
-  height: 32rem;
-  height: clamp(20rem, 72svh, 40rem);
-  margin: 0;
-  border: 0;
-  background: #fbfaf9;
-}
-/* 远端文档加载期间显示本站的封面；原站继续处理 3D 首帧。 */
-.christmas-letter__loading:not([hidden]) {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: end center;
-  padding: 1rem;
-  background: #132338 url('/static/christmas-letter-2026.webp') 65% center / cover no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
   .christmas-letter[open] .christmas-letter__paper {
@@ -132,7 +101,7 @@ tags:
 }
 </style>
 
-<!-- 两个入口共用封面，读纸信和看贺卡各有展开区域。 -->
+<!-- 贺卡链接放在信封外，打开新标签页时保留纸信的展开状态。 -->
 <div class="christmas-letter-experience">
 <details class="christmas-letter" name="christmas-letter-2026">
 <summary>
@@ -148,47 +117,7 @@ tags:
 <p>—— liuxk</p>
 </div>
 </details>
-<details id="christmas-letter-card" class="christmas-letter__card" name="christmas-letter-2026">
-<summary class="christmas-letter__label">
-  <span class="christmas-letter__open">翻开 3D 贺卡</span>
-  <span class="christmas-letter__close">收起 3D 贺卡</span>
-</summary>
-<a class="christmas-letter__alternate" href="https://3dcards.theliang.com/letter/iNgwjxQoQd3P" target="_blank" rel="noopener noreferrer">在新标签页打开</a>
-<div class="christmas-letter__viewer">
-<iframe src="https://3dcards.theliang.com/letter/iNgwjxQoQd3P" title="冬夜月光 3D 圣诞贺卡" loading="lazy"></iframe>
-<div class="christmas-letter__loading" role="status" hidden>
-  <span class="christmas-letter__label">正在加载 3D 贺卡…</span>
+<a id="christmas-letter-card" class="christmas-letter__label christmas-letter__card-link no-text-decoration" href="https://3dcards.theliang.com/letter/iNgwjxQoQd3P" target="_blank" rel="noopener noreferrer">翻开 3D 贺卡</a>
 </div>
-</div>
-</details>
-</div>
-
-<script data-pjax>
-(() => {
-  const card = document.getElementById('christmas-letter-card');
-  const frame = card.querySelector('iframe');
-  const loading = card.querySelector('.christmas-letter__loading');
-  loading.hidden = false;
-  frame.addEventListener('load', () => { loading.hidden = true; }, { once: true });
-
-  // 站内切换后可立即预载。直接打开文章时，把 iframe 留到整页遮罩关闭后启动。
-  const preloadCard = () => {
-    if (frame.isConnected) frame.loading = 'eager';
-  };
-  if (document.readyState === 'complete') {
-    preloadCard();
-  } else {
-    // 等待文章首屏时先准备连接，减少启动贺卡请求时的建连等待。
-    if (!document.getElementById('christmas-card-preconnect')) {
-      const connection = document.createElement('link');
-      connection.id = 'christmas-card-preconnect';
-      connection.rel = 'preconnect';
-      connection.href = new URL(frame.src).origin;
-      document.head.appendChild(connection);
-    }
-    window.addEventListener('load', preloadCard, { once: true });
-  }
-})();
-</script>
 
 <small>3D 贺卡使用 <a href="https://github.com/dongliang1993/christmas-cards">Christmas Cards</a> 制作。</small>

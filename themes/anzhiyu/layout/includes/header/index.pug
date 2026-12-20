@@ -57,7 +57,10 @@ header#page-header(class=[isHomeClass, {'works-header': page.isWorks}] style=hom
             img.home-featured-post__cover(src=url_for(featuredBanner.image) alt='' width='54' height='44')
             span.home-featured-post__copy
               strong=featuredBanner.title
-              span=featuredBanner.tips
+              //- 手机首屏可单独配置短文案，未配置时沿用原副标题。
+              span(class=featuredBanner.mobile_tips ? 'home-featured-post__desktop' : null)=featuredBanner.tips
+              if featuredBanner.mobile_tips
+                span.home-featured-post__mobile=featuredBanner.mobile_tips
             i.anzhiyufont.anzhiyu-icon-arrow-right(aria-hidden='true')
         if(theme.social)
           #site_social_icons

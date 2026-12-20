@@ -31,13 +31,35 @@
   text-align: left;
 }
 
+.home-featured-post__mobile {
+  display: none;
+}
+
 @media screen and (max-width: 768px) {
+  /* 手机侧栏暂时隐藏仅含「博客」的分组，保留桌面菜单和原配置。 */
+  #sidebar-menus .back-menu-list-group:has(.back-menu-item[title="博客"]:only-child) {
+    display: none;
+  }
+
   .works-intro > :is(#bbTimeList, #home_top) {
     display: none !important;
   }
 
   #page-header .home-featured-post {
     width: 90vw;
+  }
+
+  .home-featured-post__desktop {
+    display: none;
+  }
+
+  .home-featured-post__mobile {
+    display: block;
+    font-size: clamp(.8125rem, 4vw, .875rem);
+  }
+
+  .home-featured-post > i {
+    margin-left: auto;
   }
 
   .home-featured-post__copy > span {
