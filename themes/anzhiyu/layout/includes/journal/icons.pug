@@ -2,6 +2,10 @@
 mixin journalIcon(name)
   svg.journal-icon(viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true')
     case name
+      when 'globe'
+        circle(cx='12' cy='12' r='9')
+        ellipse(cx='12' cy='12' rx='4' ry='9')
+        path(d='M3 12h18')
       when 'code'
         path(d='m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16')
       when 'spark'

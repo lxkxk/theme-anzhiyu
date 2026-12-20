@@ -1,12 +1,13 @@
-//- 首屏下方的 PC 精选。手机和分页保留 index.pug 原有的文章与侧栏。
+//- 首页两端共用精选数据。手机用即刻的头像、签名和最新动态组成轻量作者卡。
 include ./icons.pug
 -
   const journal = site.data.journal
+  const profile = site.data.essay?.find(entry => entry.home_essay) || {}
+  const latest = profile.essay_list?.[0]
   // 首页缩略图和原图放在同一条相册记录，避免照片增删后跳错图片。
   const album = (site.data.album || []).find(item => item.path_name === journal.album)
   const photos = (album?.album_list || [])
     .filter(entry => entry.home_preview?.cover && entry.image?.length)
-    .slice(0, 3)
 
   // 文章按源文件名解析到 Hexo 实际生成的路径，兼容改日期和自定义永久链接。
   const posts = site.posts.sort('-date').toArray()
@@ -38,18 +39,43 @@ mixin journalHeading(title, english, more, link)
         = more
         +journalIcon('arrow')
 
+mixin journalPhoto(entry)
+  - const preview = entry.home_preview
+  a.journal-photo(href=url_for(entry.image[0]) data-fancybox='landscapes' data-caption=preview.title target='_blank' rel='noopener')
+    img.nolazyload(src=url_for(preview.cover) alt='' loading='lazy' decoding='async')
+    span=preview.title
+      +journalIcon('out')
+
 .journal-feed
+  .journal-mobile-intro
+    if latest && latest.content
+      a.journal-moment(href=url_for('/essay/'))
+        strong 即刻
+        span=latest.content
+        +journalIcon('arrow')
+    .journal-profile
+      a.journal-author(href=url_for(profile.avatarLink || '/about/'))
+        img.nolazyload(src=url_for(profile.avatar || theme.avatar.img) width='60' height='60' alt='' loading='lazy')
+        span
+          strong=profile.name || config.author
+          if profile.desc
+            small=profile.desc
+        span.journal-about 关于我
+          +journalIcon('out')
+      .journal-welcome
+        +journalIcon('globe')
+        span 欢迎世界各地的小伙伴
   if photos.length
     section.journal-section
       +journalHeading('镜头里的世界', 'Photography', '更多风景', album.path_name + '/')
       .journal-landscapes
-        each entry in photos
-          - const preview = entry.home_preview
-          //- 复用主题 Fancybox。无脚本时从新标签打开原图，避免 PJAX 把照片当成文章。
-          a.journal-photo(href=url_for(entry.image[0]) data-fancybox='landscapes' data-caption=preview.title target='_blank' rel='noopener')
-            img.nolazyload(src=url_for(preview.cover) alt='' loading='lazy' decoding='async')
-            span=preview.title
-              +journalIcon('out')
+        each entry in photos.slice(0, 3)
+          +journalPhoto(entry)
+        //- 更多候选在模板中不发图片请求。main.js 仅为手机回访取出当次的三张。
+        if photos.length > 3
+          template
+            each entry in photos.slice(3)
+              +journalPhoto(entry)
   if works.length
     section.journal-section
       +journalHeading('最近折腾的东西', 'Projects')

@@ -333,6 +333,37 @@ html.hide-aside .layout > div:first-child {
   animation: light_5px 10s linear infinite;
 }
 
+/* 手机默认文章头图按页头高度裁切，避免主题的 100vh 将主体推到正文下方。 */
+@media screen and (max-width: 768px) {
+  #page-header.post-bg #post-top-cover:has(> picture) {
+    inset: 0;
+    height: 100%;
+    --photo-bottom: 88%;
+  }
+  #page-header.post-bg #post-top-cover > picture {
+    display: block;
+    height: var(--photo-bottom);
+  }
+  #page-header.post-bg #post-top-cover:has(> picture)::after {
+    display: block;
+    inset: 0;
+    background: linear-gradient(transparent 42%, rgba(33, 23, 20, .42) 64%, #211714 var(--photo-bottom));
+    box-shadow: none;
+    pointer-events: none;
+  }
+  #page-header.post-bg:has(#post-top-cover > picture) #post-info {
+    --light-grey: #fff;
+    justify-content: flex-end;
+    padding: 4rem 4% 1.8rem;
+    animation: none;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .85);
+  }
+  #page-header.post-bg:has(#post-top-cover > picture) #post-info .post-title {
+    font-size: clamp(20px, 6vw, 24px);
+    text-wrap: balance;
+  }
+}
+
 /* 首页打字机和光标共用白字与双层暗影，换壁纸时保持清晰。 */
 #page-header.full_page #site-subtitle {
   position: relative;

@@ -1,11 +1,9 @@
 ---
 title: 收件人是你｜一封圣诞来信
-date: 2026-12-20 00:00:00
+date: 2026-12-20 13:00:00
 permalink: /christmas-letter-2026/
 description: 信封上没写地址，只写了「刚好路过这里的你」。
 cover: /static/christmas-letter-2026.webp
-# 正文直接展示可点击的信封，首页仍使用文章封面。
-top_img: false
 # 文章列表和首页推荐按各自的权重排序，圣诞信排在「每日新闻」前。
 sticky: 6
 top_group_index: 6

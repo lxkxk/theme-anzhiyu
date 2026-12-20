@@ -1,0 +1,65 @@
+//- 首页限定的跨年邮戳，绝对定位保留站名和来信原有位置。
+svg#new-year-postmark(viewBox="0 0 320 116" aria-hidden="true" xmlns="http://www.w3.org/2000/svg")
+  //- 两束烟花错开绽放，结束后保留少量星光。
+  each position in ['translate(59 43)', 'translate(266 65) scale(.76)']
+    g(transform=position)
+      g.new-year-burst(stroke-linecap="round")
+        - for (let ray = 0; ray < 18; ray++)
+          g(transform='rotate(' + ray * 20 + ')')
+            path(d=ray % 2 ? 'M0 -13V-24' : 'M0 -18V-34' stroke=ray % 2 ? '#ffae87' : '#ffe29c' stroke-width="1.8")
+            circle(cy=ray % 2 ? -30 : -40 r="1.4" fill="#fff6cd")
+      path(d="M0 -8Q1 -1 6 0Q1 1 0 8Q-1 1 -6 0Q-1 -1 0 -8" fill="#fff1b9")
+  g(transform="translate(160 62) rotate(-9)" stroke="#ffe0a0" fill="none")
+    each offset in [-7, 0, 7]
+      path(d="M-86 0q10 -6 22 0t24 0M40 0q12 -6 24 0t22 0" transform='translate(0 ' + offset + ')' stroke-width="1.6")
+    circle(r="43" fill="#951f2e" stroke-width="2")
+    circle(r="38" stroke-dasharray="1 3" stroke-width="2")
+    path(d="M-29 -10H29M-29 13H29")
+    g(text-anchor="middle" fill="#fff0c3" stroke="none" font-family="Georgia, serif")
+      text(y="-16" font-size="10" letter-spacing="2") NEW
+      text(y="9" font-size="25" font-weight="bold") 2027
+      text(y="27" font-size="10" letter-spacing="2") YEAR
+style.
+  #site-info > #new-year-postmark {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(80vw, 32vh, 320px);
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 5px #31112166);
+  }
+  #site-info > #new-year-postmark.is-active { display: block; }
+  @media (prefers-reduced-motion: no-preference) {
+    #new-year-postmark .new-year-burst {
+      animation: new-year-bloom 1.8s ease-out .45s 2 both;
+    }
+    #new-year-postmark > g:nth-of-type(2) .new-year-burst { animation-delay: 1.1s; }
+  }
+  @keyframes new-year-bloom {
+    0% { transform: scale(.05); opacity: 0; }
+    24% { opacity: 1; }
+    100% { transform: scale(1.16); opacity: 0; }
+  }
+//- PJAX 回到首页时重新判断北京时间，离开时取消边界定时器。
+script(data-pjax).
+  (() => {
+    const stamp = document.getElementById('new-year-postmark')
+    if (!stamp) return
+    const start = Date.parse('2026-12-26T00:00:00+08:00')
+    const end = Date.parse('2027-01-04T00:00:00+08:00')
+    let timer
+    // 长时间开着首页也能自动切换，单次等待不超过浏览器定时器上限。
+    function syncPostmark() {
+      clearTimeout(timer)
+      const now = Date.now()
+      stamp.classList.toggle('is-active', now >= start && now < end)
+      if (now < end) {
+        timer = setTimeout(syncPostmark, Math.min((now < start ? start : end) - now, 2147483647))
+      }
+    }
+    syncPostmark()
+    document.addEventListener('pjax:send', () => clearTimeout(timer), { once: true })
+  })()

@@ -41,10 +41,18 @@ header#page-header(class=[isHomeClass, {'works-header': page.isWorks}] style=hom
                 use(href='#gentle-wave', x='48', y='5')
                 use(href='#gentle-wave', x='48', y='7')
         #post-top-cover
-          img#post-top-bg(class='nolazyload' src=bg_img)
+          //- 手机无独立头图时使用统一照片，桌面和文章列表保留原封面。
+          if !page.top_img && theme.mobile_post_top_img
+            picture
+              source(media='(max-width: 768px)' srcset=url_for(theme.mobile_post_top_img))
+              img#post-top-bg(class='nolazyload' src=bg_img)
+          else
+            img#post-top-bg(class='nolazyload' src=bg_img)
 
     else if is_home() 
       #site-info
+        if is_current('/')
+          include ./new-year.pug
         h1#site-title=site_title
         if theme.subtitle.enable
           - var loadSubJs = true

@@ -204,7 +204,7 @@ document.addEventListener("DOMContentLoaded", function () {
    */
   const scrollDownInIndex = () => {
     const handleScrollToDest = () => {
-      // 桌面首页收起了即刻栏，改从个人信息区开始读；手机和分页沿用原锚点。
+      // 精选首页从个人信息区开始读，分页沿用原锚点。
       const journal = document.querySelector("#blog-container.desktop-journal");
       if (journal && journal.querySelector(".journal-feed")?.getClientRects().length) {
         anzhiyu.scrollToDest(journal.getBoundingClientRect().top + window.scrollY - 60, 300);
@@ -1732,6 +1732,74 @@ document.addEventListener("DOMContentLoaded", function () {
     GLOBAL_CONFIG.LA51 && statistics51aInit();
   };
 
+  // 首页精选随 PJAX 替换。每次进入手机首页只取一次顺序，横竖屏切换不算回访。
+  const initMobileJournal = () => {
+    const feed = document.querySelector(".desktop-journal .journal-feed");
+    if (!feed) {
+      return;
+    }
+
+    const mobile = window.matchMedia("(max-width: 768px)");
+    const gallery = feed.querySelector(".journal-landscapes");
+    const originals = Array.from(gallery?.querySelectorAll(".journal-photo") || []);
+    const extra = gallery?.querySelector("template")?.content.children || [];
+    const photos = [...originals, ...extra];
+    let selection;
+    let observer;
+
+    // feed.pug 中的整条链接一起轮换，确保缩略图、图注与 Fancybox 浏览顺序一致。
+    const selectPhotos = () => {
+      const key = "journal-mobile-next-photo";
+      let start = 0;
+      try {
+        const next = Number(localStorage.getItem(key));
+        if (Number.isSafeInteger(next) && next >= 0) {
+          start = next % photos.length;
+        }
+        localStorage.setItem(key, String((start + 1) % photos.length));
+      } catch {
+        // 浏览器禁用存储时，仍按相册中配置的顺序展示。
+      }
+      return photos.slice(start).concat(photos.slice(0, start)).slice(0, originals.length);
+    };
+
+    const updateLayout = () => {
+      observer?.disconnect();
+      if (!mobile.matches) {
+        if (selection) {
+          gallery.replaceChildren(...originals);
+        }
+        return;
+      }
+      if (photos.length > 1) {
+        if (!selection) {
+          selection = selectPhotos();
+        }
+        gallery.replaceChildren(...selection);
+      }
+
+      // 默认内容可见。仅在首次进入视口时轻微上浮，滚回和减少动态效果模式下不重复播放。
+      if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+      observer = new IntersectionObserver((entries, currentObserver) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("journal-in-view");
+            currentObserver.unobserve(entry.target);
+          }
+        }
+      });
+      feed.querySelectorAll(".journal-mobile-intro, .journal-section, .journal-resources").forEach(section => {
+        observer.observe(section);
+      });
+    };
+
+    updateLayout();
+    anzhiyu.addEventListenerPjax(mobile, "change", updateLayout);
+    anzhiyu.addGlobalFn("pjax", () => observer?.disconnect());
+  };
+
   window.refreshFn = function () {
     initAdjust();
     themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -1768,6 +1836,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const $jgEle = document.querySelectorAll("#content-inner .fj-gallery");
     $jgEle.length && runJustifiedGallery($jgEle);
 
+    initMobileJournal();
     runLightbox();
     addTableWrap();
     clickFnOfTagHide();

@@ -168,6 +168,9 @@ index_img: 'background: url() top / cover no-repeat' # "background: url() top / 
 # If the banner of page not setting, it will show the top_img
 default_top_img: false
 
+# 手机文章详情的默认头图。单篇 top_img 优先，留空沿用文章封面。
+mobile_post_top_img: https://bu.dusays.com/2026/12/20/6b274b55d435a.jpg
+
 cover:
   # display the cover or not (是否显示文章封面)
   index_enable: true
@@ -251,7 +254,7 @@ post_copyright:
   enable: true
   decode: false
   author_href:
-  location: 北京
+  location: 山东
   license: CC BY-NC-SA 4.0
   license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
   avatarSinks: false # hover时头像下沉

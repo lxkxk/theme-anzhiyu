@@ -1777,6 +1777,13 @@ const NaoKuo = {
     else if (date.getHours() >= 19 && date.getHours() < 24) timeChange = "<span>🌔晚上好，夜生活嗨起来</span>";
     else timeChange = "🌌夜深了，早点休息，少熬夜";
 
+    // 手机首页复用本次定位，只展示地区。无定位时保留 feed.pug 的通用问候。
+    const greeting = document.querySelector(".journal-welcome span");
+    const region = ipStore.result.ad_info.city || ipStore.result.ad_info.nation;
+    if (greeting && region) {
+      greeting.textContent = `欢迎来自${region}的小伙伴`;
+    }
+
     //自定义文本需要放的位置
     WelcomeInfo && (WelcomeInfo.innerHTML = `🙋欢迎来自 <strong>${address}</strong> 的小伙伴<br>
     😊<strong>${welcome_info}！</strong><br>

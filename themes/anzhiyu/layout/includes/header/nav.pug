@@ -27,7 +27,7 @@ nav#nav
     - const journal = site.data.journal
     #menus(class={'journal-menu': journal && journal.enable})
       if journal && journal.enable
-        //- 桌面只重组入口，文章和更多沿用主题链接及图标。手机侧栏仍读原四组菜单。
+        //- 桌面沿用主题链接及图标，手机抽屉的三组入口由 includes/sidebar.pug 组合。
         -
           const { 关于本人, ...otherLinks } = theme.menu.关于
           const desktopMenu = {

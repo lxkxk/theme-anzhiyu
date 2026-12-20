@@ -1,6 +1,7 @@
+- const journal = site.data.journal
 #sidebar
   #menu-mask
-  #sidebar-menus
+  #sidebar-menus(class={'journal-drawer': journal && journal.enable})
     if theme.sidebar && theme.sidebar.site_data
       .sidebar-site-data.site-data.is-center
         if theme.sidebar.site_data.archive
@@ -33,7 +34,23 @@
                   span.back-menu-item-text= item.name
 
     if theme.sidebar && theme.sidebar.menus_items
-      !=partial('includes/header/menu_item', {}, {cache: true})
+      //- 抽屉复用主题链接与图标。友人帐暂不展示，标签仍可从顶部统计或底部标签云进入。
+      if journal && journal.enable
+        -
+          const { 友人帐, ...siteLinks } = theme.menu.网站
+          const mobileMenu = {
+            网站: {
+              作品: journal.works_path + ' || anzhiyu-icon-book',
+              归档: theme.menu.文章.隧道,
+              分类: theme.menu.文章.分类,
+              ...siteLinks
+            },
+            我的: theme.menu.我的,
+            关于: theme.menu.关于
+          }
+        !=partial('includes/header/menu_item', {menuItems: mobileMenu})
+      else
+        !=partial('includes/header/menu_item', {}, {cache: true})
   
     if theme.sidebar && theme.sidebar.tags_cloud
       span.sidebar-menu-item-title 标签

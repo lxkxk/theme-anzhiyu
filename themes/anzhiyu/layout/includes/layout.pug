@@ -20,7 +20,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
     if page.type !== '404'
       #body-wrap(class=pageType)
         include ./header/index.pug
-        //- 仅首页第一页提供桌面精选。手机仍展示原来的即刻、推荐和文章列表。
+        //- 两端仅在首页第一页展示精选，原列表保留在作品页及后续分页。
         - const hasDesktopJournal = is_current('/') && site.data.journal?.enable
         //- 作品只在第一页复用旧版顶部。窄屏仍从分类和文章列表开始。
         - const hasWorksIntro = page.isWorks && page.current === 1

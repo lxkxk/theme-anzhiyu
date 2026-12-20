@@ -67,6 +67,35 @@
   }
 }
 
+/* 手机抽屉按自身宽度均分三列，覆盖主题的两列宽度和固定卡片尺寸。 */
+#sidebar #sidebar-menus.journal-drawer .menus_item + .menus_item {
+  margin-top: 12px;
+}
+#sidebar #sidebar-menus.journal-drawer .menus_items .menus_item_child {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 8px 4px 4px;
+}
+#sidebar #sidebar-menus.journal-drawer .menus_item_child > li {
+  width: auto;
+  margin: 0;
+}
+#sidebar #sidebar-menus.journal-drawer .menus_item_child .site-page.child {
+  width: 100%;
+  height: auto;
+  min-height: 60px;
+  padding: 7px 2px;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1.4;
+  text-align: center;
+}
+#sidebar #sidebar-menus.journal-drawer .menus_item_child .site-page.child i {
+  width: auto;
+  text-align: center;
+}
+
 #page-header .home-featured-post:hover,
 #page-header .home-featured-post:focus-visible {
   background: #66313c;
@@ -98,8 +127,8 @@
   font-size: 1rem;
 }
 
-/* layout.pug 只在首页第一页添加 desktop-journal。默认沿用手机原列表。 */
-.desktop-journal .journal-feed {
+/* layout.pug 只在首页第一页添加 desktop-journal，两端共用精选区。 */
+.journal-mobile-intro {
   display: none;
 }
 
@@ -174,7 +203,7 @@
     --journal-accent: #f1b180;
   }
 
-  /* 保留手机端原节点和初始化逻辑。PC 仅使用原侧栏内的一份作者和访客数据。 */
+  /* PC 仅使用原侧栏内的一份作者和访客数据。 */
   .desktop-journal > :is(#bbTimeList, #home_top),
   .desktop-journal #content-inner > #recent-posts,
   .desktop-journal #aside-content > :not(.card-info, .card-announcement) {
@@ -312,8 +341,10 @@
   .desktop-journal #welcome-info { font-size: 15px; line-height: 1.85; }
   /* 未取得定位时不留空公告，作者卡自动占满本行。 */
   .desktop-journal #aside-content .card-announcement:has(#welcome-info:empty) { display: none; }
+}
 
-  /* 摄影、作品和文章沿用 beta 的双语标题、图片比例与间距。 */
+/* 两端共用摄影、作品和文章的基础样式，手机尺寸在下方调整。 */
+@media screen {
   .journal-section { margin-top: clamp(54px, 5.6vw, 80px); }
   .journal-heading, .journal-heading a, .journal-photo span, .journal-note,
   .journal-resources, .journal-resources a {
@@ -433,6 +464,191 @@
   }
   .journal-resources svg { width: 14px; height: 14px; }
   .journal-feed a:hover { color: var(--journal-accent); }
+}
+
+@media screen and (max-width: 768px) {
+  /* 与桌面一样只让底色透出壁纸，卡片、文字和照片保持不透明。 */
+  #blog-container.desktop-journal {
+    --journal-paper: rgb(250 249 246 / 50%);
+    --journal-card: #fff;
+    --journal-ink: #252925;
+    --journal-muted: #646860;
+    --journal-line: #e6e2d9;
+    --journal-accent: #984e28;
+    --journal-tint: #fbefe4;
+    --journal-gap: 12px;
+    --profile-image: url('/static/journal/author-day.jpg');
+    --profile-anchor: 60%;
+    position: relative;
+    padding: 28px 0 52px;
+    background: var(--journal-paper) !important;
+    color: var(--journal-ink);
+  }
+
+  [data-theme='dark'] #blog-container.desktop-journal {
+    --journal-paper: rgb(25 27 27 / 50%);
+    --journal-card: #232626;
+    --journal-ink: #f6f2eb;
+    --journal-muted: #bbbdb8;
+    --journal-line: #373b3a;
+    --journal-accent: #efae78;
+    --journal-tint: #39302a;
+    --profile-image: url('/static/journal/author-night.jpg');
+    --profile-anchor: 55.7%;
+  }
+
+  #blog-container.desktop-journal::before {
+    content: '';
+    position: absolute;
+    inset: -32px 0 auto;
+    height: 32px;
+    background: linear-gradient(transparent, var(--journal-paper));
+    pointer-events: none;
+  }
+
+  .desktop-journal > :is(#bbTimeList, #home_top, #content-inner) { display: none !important; }
+  .desktop-journal .journal-feed { width: min(90%, 600px); margin-inline: auto; }
+  .journal-mobile-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+
+  /* 日夜作者卡沿用桌面的同一处湖景，底部留给简短问候。 */
+  .journal-profile {
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(95deg, #07182a9e, #101e334d 65%, #101e336b), var(--profile-image) var(--profile-anchor) 24% / cover #20334a;
+    color: #fff;
+    text-shadow: 0 1px 4px #081d33a6;
+  }
+  .journal-author, .journal-about, .journal-welcome, .journal-moment, .journal-moment strong {
+    display: flex;
+    align-items: center;
+  }
+  .journal-feed .journal-author, .journal-feed .journal-author:hover {
+    gap: 12px;
+    color: inherit;
+    padding: 30px 18px;
+  }
+  .journal-author img {
+    width: clamp(52px, 15vw, 70px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 2px solid #fffc;
+    border-radius: 50%;
+  }
+  .journal-author strong { display: block; color: inherit; font-size: 21px; line-height: 1.4; }
+  .journal-author small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.5; }
+  .journal-about { margin-left: auto; gap: 4px; white-space: nowrap; font-size: 13px; }
+  .journal-about svg { width: 16px; }
+  .journal-welcome {
+    gap: 8px;
+    padding: 11px 18px;
+    border-top: 1px solid #ffffff30;
+    background: #09142754;
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .journal-welcome svg { width: 17px; }
+  .journal-moment {
+    padding: 12px 14px;
+    gap: 10px;
+    color: var(--journal-ink);
+    background: var(--journal-card);
+    border: 1px solid var(--journal-line);
+    border-radius: 13px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .journal-moment strong { flex: none; gap: 6px; color: var(--journal-ink); }
+  .journal-moment strong::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #5aab80;
+  }
+  .journal-moment span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .journal-moment svg { width: 16px; margin-left: auto; color: var(--journal-muted); }
+
+  .journal-section { margin-top: 38px; }
+  .journal-heading { gap: 8px; min-height: 44px; margin-bottom: 10px; }
+  .journal-heading h2 { font-size: clamp(18px, 5.3vw, 23px); }
+  /* 裸露在随机壁纸上的小字靠近正文色，并在字边增加一层底色。 */
+  .journal-heading, .journal-note {
+    text-shadow: 0 0 2px var(--journal-paper), 0 1px 5px var(--journal-paper);
+  }
+  .journal-heading > span { color: #713612; font-size: 16px; }
+  [data-theme='dark'] .journal-heading > span { color: #ffce9c; }
+  .journal-heading a { font-size: 13px; gap: 4px; min-height: 44px; }
+  .journal-heading svg, .journal-photo svg, .journal-note svg { width: 16px; }
+  .journal-landscapes { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 10px; }
+  .journal-photo { aspect-ratio: 1.28; border-radius: 13px; }
+  .journal-photo:first-child, .journal-photo:nth-child(2):last-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    aspect-ratio: 1.7;
+  }
+  .journal-photo span { padding: 30px 12px 10px; gap: 4px; font-size: 14px; line-height: 1.4; }
+  .journal-photo:first-child span { padding: 42px 16px 14px; font-size: 17px; }
+
+  /* 项目横排，说明和长标题都可换行，整行可点击。 */
+  .journal-works { grid-template-columns: minmax(0, 1fr); }
+  .journal-work {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .journal-work .journal-icon:first-child {
+    grid-row: 1 / 3;
+    width: 42px;
+    height: 42px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--journal-tint);
+  }
+  .journal-work svg:nth-child(2) { grid-area: 1 / 3 / 3; width: 17px; }
+  .journal-work h3 { margin: 0; font-size: 17px; }
+  .journal-work p { margin: 0; font-size: 13px; line-height: 1.5; }
+  .journal-note { gap: 12px; padding: 14px 0; min-height: 56px; font-size: 15px; line-height: 1.6; }
+  .journal-note time { font-size: 12px; }
+  .journal-note span { overflow-wrap: anywhere; }
+  .journal-resources {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    border: 0;
+    margin-top: 32px;
+    padding: 0;
+  }
+  .journal-resources a {
+    justify-content: center;
+    gap: 5px;
+    min-height: 46px;
+    background: var(--journal-card);
+    border: 1px solid var(--journal-line);
+    border-radius: 12px;
+  }
+  .journal-resources svg { color: var(--journal-accent); }
+}
+
+@media screen and (max-width: 359px) {
+  .journal-heading > span { display: none; }
+  .journal-feed .journal-author { padding-inline: 12px; gap: 8px; }
+  .journal-author small { font-size: 12px; }
+  .journal-work { padding: 13px; column-gap: 9px; }
+  .journal-resources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media screen and (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .journal-in-view { animation: journal-arrive .4s ease-out; }
+  @keyframes journal-arrive {
+    from { opacity: .45; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
 /* 窄桌面保留作品页两栏，避免主题在 1200px 以下把今日状态换成横向推荐条。 */
