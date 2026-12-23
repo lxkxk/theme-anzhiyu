@@ -14,6 +14,18 @@
   transform: translateX(100%) skewX(-60deg);
 }
 
+/* 手机首页在壁纸下载或失效时仍能看清白色站名和导航。底色在壁纸层下方，随页头滚走。 */
+@media screen and (max-width: 767px) {
+  #body-wrap[data-home-first] > #page-header.full_page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background: linear-gradient(160deg, #142239, #405974 55%, #26364e);
+    pointer-events: none;
+  }
+}
+
 /* 首屏推荐卡使用深色底，保证换背景后标题依然清晰。 */
 #page-header .home-featured-post {
   display: flex;

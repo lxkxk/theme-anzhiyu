@@ -1,50 +1,18 @@
 // 首页一图流加载优化
 /**
- * @description 实现medium的渐进加载背景的效果
+ * @description 首页和作品页共用默认壁纸预览，首页回访可直接展示已加载的在线壁纸。
  */
 (function () {
-  class ProgressiveLoad {
-    constructor(smallSrc, largeSrc) {
-      this.smallSrc = smallSrc;
-      this.largeSrc = largeSrc;
-      this.initTpl();
-      this.container.addEventListener('animationend', () => {
-        this.smallStage.style.display = 'none';
-      }, { once: true });
-    }
+  const mobileViewport = window.matchMedia("(max-width: 767px)");
 
-    initTpl() {
-      this.container = document.createElement('div');
-      this.smallStage = document.createElement('div');
-      this.largeStage = document.createElement('div');
-      this.smallImg = new Image();
-      this.largeImg = new Image();
-      this.container.className = 'pl-container';
-      this.smallStage.className = 'pl-img pl-blur';
-      this.largeStage.className = 'pl-img';
-      this.container.appendChild(this.smallStage);
-      this.container.appendChild(this.largeStage);
-      this.smallImg.onload = this._onSmallLoaded.bind(this);
-      this.largeImg.onload = this._onLargeLoaded.bind(this);
+  // 只有当前页头的图片才能通知 fullpage-loading.pug，旧主题或上次导航的图片可能较晚返回。
+  function revealWallpaper(image) {
+    if (!image.isConnected) {
+      return;
     }
-
-    progressiveLoad() {
-      this.smallImg.src = this.smallSrc;
-      this.largeImg.src = this.largeSrc;
-    }
-
-    _onLargeLoaded() {
-      this.largeStage.classList.add('pl-visible');
-      this.largeStage.style.backgroundImage = `url('${this.largeSrc}')`;
-    }
-
-    _onSmallLoaded() {
-      this.smallStage.classList.add('pl-visible');
-      this.smallStage.style.backgroundImage = `url('${this.smallSrc}')`;
-    }
+    image.classList.add("pl-visible");
+    document.dispatchEvent(new Event("home-wallpaper-ready"));
   }
-
-  const mobileViewport = window.matchMedia('(max-width: 767px)');
 
   /**
    * 使用原有的渐进容器展示首页壁纸。
@@ -55,50 +23,85 @@
    * @returns {void}
    */
   const executeLoad = (config, target, wallpaperImage) => {
-    // console.log('执行渐进背景替换');
-    const isMobile = mobileViewport.matches;
-    const loader = new ProgressiveLoad(
-      isMobile ? config.mobileSmallSrc : config.smallSrc,
-      isMobile ? config.mobileLargeSrc : config.largeSrc
-    );
-    target.prepend(loader.container);
+    const container = document.createElement("div");
+    container.className = "pl-container";
+    target.prepend(container);
 
-    // 在线图已经加载成功，直接复用图片元素，避免重新从图床加载。
+    // 同一标签页回访时复用已下载的在线图，不请求与它无关的默认预览。
     if (wallpaperImage) {
-      wallpaperImage.alt = '';
-      wallpaperImage.className = 'pl-img pl-visible';
-      wallpaperImage.style.objectFit = 'cover';
-      loader.largeStage.replaceWith(wallpaperImage);
+      wallpaperImage.alt = "";
+      wallpaperImage.className = "pl-img";
+      wallpaperImage.style.objectFit = "cover";
+      container.appendChild(wallpaperImage);
+      revealWallpaper(wallpaperImage);
       return;
     }
 
-    loader.progressiveLoad();
+    // 两张图并行下载，直接显示已加载的图片节点，任一失败都不影响另一张。
+    const isMobile = mobileViewport.matches;
+    const previewSrc = isMobile ? config.mobileSmallSrc : config.smallSrc;
+    const originalSrc = isMobile ? config.mobileLargeSrc : config.largeSrc;
+    const preview = new Image();
+    const original = new Image();
+    preview.alt = "";
+    original.alt = "";
+    preview.className = "pl-img pl-blur";
+    original.className = "pl-img pl-original";
+    preview.onload = () => revealWallpaper(preview);
+    preview.onerror = () => preview.remove();
+    original.onerror = () => original.remove();
+    original.addEventListener("load", () => {
+      if (!original.isConnected) {
+        return;
+      }
+      revealWallpaper(original);
+
+      // 原图先到或两图在同一帧命中缓存时，浏览器可能跳过过渡，不会触发 transitionend。
+      if (!preview.classList.contains("pl-visible") || getComputedStyle(original).opacity === "1") {
+        preview.remove();
+        return;
+      }
+
+      // 开场动画与下载无关。只有高清层完全淡入后才能移除底下的预览。
+      original.addEventListener("transitionend", () => preview.remove(), { once: true });
+    }, { once: true });
+
+    if (previewSrc && previewSrc !== originalSrc) {
+      preview.fetchPriority = "high";
+      container.appendChild(preview);
+      preview.src = previewSrc;
+    }
+    if (isMobile) {
+      original.fetchPriority = "high";
+    }
+    container.appendChild(original);
+    original.src = originalSrc;
   };
 
   const ldconfig = {
     light: {
-      smallSrc: 'https://bu.dusays.com/2026/05/07/69fc91fca2eb4.png', //浅色模式 小图链接 尽可能配置小于100k的图片 
-      largeSrc: 'https://bu.dusays.com/2026/05/07/69fc91fca2eb4.png', //浅色模式 大图链接 最终显示的图片
-      mobileSmallSrc: 'https://bu.dusays.com/2026/05/07/69fc92f2bc433.jpg', //手机端浅色小图链接 尽可能配置小于100k的图片
-      mobileLargeSrc: 'https://bu.dusays.com/2026/05/07/69fc92f2bc433.jpg', //手机端浅色大图链接 最终显示的图片
+      smallSrc: "/static/wallpaper/desktop-light.jpg", // 电脑浅色预览，换原图时同步更新。
+      largeSrc: "https://bu.dusays.com/2026/05/07/69fc91fca2eb4.png", //浅色模式 大图链接 最终显示的图片
+      mobileSmallSrc: "/static/wallpaper/mobile-light.jpg", // 手机浅色预览
+      mobileLargeSrc: "https://bu.dusays.com/2026/05/07/69fc92f2bc433.jpg", //手机端浅色大图链接 最终显示的图片
       // mobileSmallSrc: 'https://i.imgs.ovh/2026/02/11/yID2rq.jpeg', //手机端浅色小图链接 尽可能配置小于100k的图片
       // mobileLargeSrc: 'https://i.imgs.ovh/2026/02/11/yID2rq.jpeg', //手机端浅色大图链接 最终显示的图片
       // mobileSmallSrc: 'https://bu.dusays.com/2026/10/06/6ac3ca83a4257.jpg', //手机端浅色小图链接 尽可能配置小于100k的图片
       // mobileLargeSrc: 'https://bu.dusays.com/2026/10/06/6ac3ca83a4257.jpg', //手机端浅色大图链接 最终显示的图片
-      enableRoutes: ['/'],
+      enableRoutes: ["/"],
     },
     dark: {
-      smallSrc: 'https://bu.dusays.com/2026/05/07/69fc91fb121ef.png', //深色模式 小图链接 尽可能配置小于100k的图片 
-      largeSrc: 'https://bu.dusays.com/2026/05/07/69fc91fb121ef.png', //深色模式 大图链接 最终显示的图片
+      smallSrc: "/static/wallpaper/desktop-dark.jpg", // 电脑深色预览
+      largeSrc: "https://bu.dusays.com/2026/05/07/69fc91fb121ef.png", //深色模式 大图链接 最终显示的图片
       // mobileSmallSrc: 'https://bu.dusays.com/2026/05/07/69fc91f9bc021.jpg', //手机端深色模式小图链接 尽可能配置小于100k的图片
       // mobileLargeSrc: 'https://bu.dusays.com/2026/05/07/69fc91f9bc021.jpg', //手机端深色大图链接 最终显示的图片
       // mobileSmallSrc: 'https://i.imgs.ovh/2026/01/29/yMUqmq.jpeg', //手机端深色模式小图链接 尽可能配置小于100k的图片
       // mobileLargeSrc: 'https://i.imgs.ovh/2026/01/29/yMUqmq.jpeg', //手机端深色大图链接 最终显示的图片
       // mobileSmallSrc: 'https://bu.dusays.com/2026/10/06/6ac3ca839cde0.jpg', //手机端深色模式小图链接 尽可能配置小于100k的图片
       // mobileLargeSrc: 'https://bu.dusays.com/2026/10/06/6ac3ca839cde0.jpg', //手机端深色大图链接 最终显示的图片
-      mobileSmallSrc: 'https://bu.dusays.com/2026/05/07/69fc834b7e92b.jpg', //手机端浅色小图链接 尽可能配置小于100k的图片
-      mobileLargeSrc: 'https://bu.dusays.com/2026/05/07/69fc834b7e92b.jpg', //手机端浅色大图链接 最终显示的图片
-      enableRoutes: ['/'],
+      mobileSmallSrc: "/static/wallpaper/mobile-dark.jpg", // 手机深色预览
+      mobileLargeSrc: "https://bu.dusays.com/2026/05/07/69fc834b7e92b.jpg", // 手机深色原图
+      enableRoutes: ["/"],
     },
   };
 
@@ -106,17 +109,20 @@
   let activeWallpaperVisit = null;
 
   const HOME_VISIT_STORAGE_KEYS = {
-    mobile: 'anzhiyu.mobileHomeVisited',
-    desktop: 'anzhiyu.desktopHomeVisited',
+    mobile: "anzhiyu.mobileHomeVisited",
+    desktop: "anzhiyu.desktopHomeVisited",
   };
   // 会话存储不可用时，同一页面内的站内导航仍能识别之前的访问。
   const visitedHomeLayouts = new Set();
 
   const observer = new MutationObserver(() => {
     const visit = activeWallpaperVisit;
-    const shouldUpdateDefaultWallpaper = visit?.target.isConnected &&
-      (visit.isFirstHomePage || visit.target.classList.contains('works-header')) &&
-      !visit.controller && !visit.hasOnlineWallpaper;
+    const shouldUpdateDefaultWallpaper =
+      visit?.target.isConnected &&
+      (visit.isFirstHomePage ||
+        visit.target.classList.contains("works-header")) &&
+      !visit.controller &&
+      !visit.hasOnlineWallpaper;
 
     if (shouldUpdateDefaultWallpaper) {
       initProgressiveLoad(visit.target);
@@ -125,18 +131,29 @@
 
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-theme"]
+    attributeFilter: ["data-theme"],
   });
 
-  document.addEventListener('pjax:success', () => initHomeWallpaper());
-  window.addEventListener('pageshow', event => {
+  document.addEventListener("pjax:success", () => initHomeWallpaper());
+  window.addEventListener("pageshow", (event) => {
     // 浏览器从缓存恢复首页时，页头仍是原来的节点，但这次返回需要换一张。
-    const isRestoredHomepage = event.persisted && activeWallpaperVisit?.isFirstHomePage;
+    const isRestoredHomepage =
+      event.persisted && activeWallpaperVisit?.isFirstHomePage;
     if (isRestoredHomepage) {
       initHomeWallpaper(true);
     }
   });
-  initHomeWallpaper();
+  // 首页脚本提前到 body 开头，缓存命中时可能比页头先就绪。其余页面仍在页尾初始化。
+  if (
+    !document.getElementById("page-header") &&
+    document.readyState === "loading"
+  ) {
+    document.addEventListener("home-header-ready", () => initHomeWallpaper(), {
+      once: true,
+    });
+  } else {
+    initHomeWallpaper();
+  }
 
   /**
    * 按当前主题展示首页壁纸，并替换上一次的显示容器。
@@ -146,8 +163,11 @@
    * @returns {void}
    */
   function initProgressiveLoad(target, wallpaperImage = null) {
-    const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-    target.querySelector('.pl-container')?.remove();
+    const currentTheme =
+      document.documentElement.getAttribute("data-theme") === "dark"
+        ? "dark"
+        : "light";
+    target.querySelector(".pl-container")?.remove();
     executeLoad(ldconfig[currentTheme], target, wallpaperImage);
   }
 
@@ -163,12 +183,13 @@
 
     const visitStorageKey = HOME_VISIT_STORAGE_KEYS[wallpaperLayout];
     try {
-      const hasPreviousVisitInTab = window.sessionStorage.getItem(visitStorageKey) === 'true';
+      const hasPreviousVisitInTab =
+        window.sessionStorage.getItem(visitStorageKey) === "true";
       if (hasPreviousVisitInTab) {
         return true;
       }
 
-      window.sessionStorage.setItem(visitStorageKey, 'true');
+      window.sessionStorage.setItem(visitStorageKey, "true");
     } catch {
       // 会话存储被禁用时，使用当前文档内的访问记录。
     }
@@ -191,7 +212,9 @@
   async function initHomeWallpaper(isRestoredVisit = false) {
     // 1. 根据页头是否被替换，判断是否开始一次新的首页访问。
     // 作品列表复用明暗默认图，只有下方判断为首页根路径时才记录访问和随机换图。
-    const target = document.querySelector('#page-header.full_page, #page-header.works-header');
+    const target = document.querySelector(
+      "#page-header.full_page, #page-header.works-header",
+    );
     if (!isRestoredVisit && target === activeWallpaperVisit?.target) {
       return;
     }
@@ -205,15 +228,23 @@
 
     const siteRoot = GLOBAL_CONFIG.root;
     const pathname = window.location.pathname;
-    const isFirstHomePage = pathname === siteRoot || pathname === siteRoot + 'index.html';
-    const visit = { target, isFirstHomePage, controller: null, hasOnlineWallpaper: false };
+    const isFirstHomePage =
+      pathname === siteRoot || pathname === siteRoot + "index.html";
+    const visit = {
+      target,
+      isFirstHomePage,
+      controller: null,
+      hasOnlineWallpaper: false,
+    };
     activeWallpaperVisit = visit;
 
     // 2. 同一标签页首次展示当前端的首页时使用默认图，后续访问才请求在线图。
     const isMobileAtEntry = mobileViewport.matches;
-    const wallpaperLayout = isMobileAtEntry ? 'mobile' : 'desktop';
-    const canUseOnlineWallpaper = isFirstHomePage && typeof AbortController !== 'undefined';
-    const isReturningHomeVisit = canUseOnlineWallpaper && recordHomeVisit(wallpaperLayout);
+    const wallpaperLayout = isMobileAtEntry ? "mobile" : "desktop";
+    const canUseOnlineWallpaper =
+      isFirstHomePage && typeof AbortController !== "undefined";
+    const isReturningHomeVisit =
+      canUseOnlineWallpaper && recordHomeVisit(wallpaperLayout);
     if (!isReturningHomeVisit) {
       initProgressiveLoad(target);
       return;
@@ -223,8 +254,11 @@
     let wallpaperService;
     let onlineWallpaper = null;
     try {
-      wallpaperService = await import('./mobile-wallpaper.js?3');
-      onlineWallpaper = await wallpaperService.loadHomeWallpaper(visit.controller, wallpaperLayout);
+      wallpaperService = await import("./mobile-wallpaper.js?3");
+      onlineWallpaper = await wallpaperService.loadHomeWallpaper(
+        visit.controller,
+        wallpaperLayout,
+      );
     } catch {
       // 独立模块无法加载时，首页仍可使用原来的默认图。
     }
@@ -238,10 +272,17 @@
     visit.controller = null;
     // 请求期间跨过宽度断点时，使用当前端的默认图，避免显示另一端的在线图。
     const isSameWallpaperLayout = mobileViewport.matches === isMobileAtEntry;
-    const canShowOnlineWallpaper = onlineWallpaper !== null && isSameWallpaperLayout &&
-      wallpaperService.rememberShownWallpaper(onlineWallpaper.sourceUrl, wallpaperLayout);
+    const canShowOnlineWallpaper =
+      onlineWallpaper !== null &&
+      isSameWallpaperLayout &&
+      wallpaperService.rememberShownWallpaper(
+        onlineWallpaper.sourceUrl,
+        wallpaperLayout,
+      );
     visit.hasOnlineWallpaper = canShowOnlineWallpaper;
-    initProgressiveLoad(target, canShowOnlineWallpaper ? onlineWallpaper.image : null);
+    initProgressiveLoad(
+      target,
+      canShowOnlineWallpaper ? onlineWallpaper.image : null,
+    );
   }
-
 })();

@@ -4,7 +4,8 @@
       each item in theme.reward.QR_code
         li.reward-item
           a(href=url_for(item.link || item.img), target='_blank')
-            img.post-qr-code-img(alt=item.text, src=url_for(item.img))
+            //- 打赏面板默认隐藏，rewardShowConsole 显示面板后再下载二维码。
+            img.post-qr-code-img(alt=item.text, src=url_for(item.img) loading='lazy')
           .post-qr-code-desc=item.text
   .console-card-group
     .console-card-group-left
@@ -15,7 +16,7 @@
           if theme.nav_music.enable && theme.nav_music.console_widescreen_music
             .author-content-item-tips 音乐
             span.author-content-item-title 灵魂的碰撞💥
-          else 
+          else
             .author-content-item-tips 兴趣点
             span.author-content-item-title 寻找你感兴趣的领域
             !=partial('includes/widget/card_console_tags', {}, {cache: true})

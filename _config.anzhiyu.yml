@@ -1278,15 +1278,14 @@ inject:
   head:
     # 自定义css
     # - <link rel="stylesheet" href="/css/custom.css" media="defer" onload="this.media='all'">
-    - <link rel="stylesheet" href="/css/home.css"> # 首页文章卡片擦亮效果
+    - <link rel="stylesheet" href="/css/home.css?v=8"> # 首页壁纸底色和文章卡片效果
     - <link rel="stylesheet" href="/static/essay-style.css"> # 即刻短文
 
   bottom:
     # 自定义js
     # - <script src="/js/xxx"></script>
     # themes\anzhiyu\source\js\mobile-wallpaper.js--ENABLE_MOBILE_WALLPAPER_API -- 改为 false 后，移动端首页使用原来的浅色和深色默认壁纸
-    # - <script async data-pjax src="/js/imgloaded.js?1"></script> # 首页图片渐进式加载
-    - <script async src="/js/imgloaded.js?6"></script> # 首页和作品列表的渐进式壁纸
+    # 壁纸脚本由 layout.pug 统一引入，首页提前加载，其他页面仍在页尾加载。
     # ECharts 文件留作以后绘制统计图使用。启用时在需要它的页面单独引用 /js/charts/echarts.min.js。
     # - <script src="js/charts/echarts.min.js"></script> # 统计页面
     # 自定义 SVG 图标脚本随站点发布。主题的字体图标由下方 CDN.option.ali_iconfont_css 引入。
@@ -1326,7 +1325,8 @@ CDN:
     meting_api: 'https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r'
     # 2026-11-27 将下方使用 /vendor/ 路径的第三方资源迁到站点同域，减少公共 CDN 响应慢对页面的影响。
     # /vendor/ 对应 source/vendor。升级时放入新的版本目录并更新这里的路径，同时保留样式和字体的相对位置。
-    # main_css:
+    # 与 layout.pug 的壁纸脚本同步更新，防止旧样式将新图片拉伸。
+    main_css: /css/index.css?v=8
     # main:
     # utils:
     # translate:

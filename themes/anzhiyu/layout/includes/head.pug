@@ -80,7 +80,19 @@ if theme.home_top.swiper.enable
 
 //- font
 if theme.blog_title_font &&　theme.blog_title_font.font_link
-  link(rel='stylesheet' href=url_for(theme.blog_title_font.font_link) media="print" onload="this.media='all'")
+  //- 手机首页先用系统字体。页面资源就绪后再应用文楷样式，避免大字库与壁纸争带宽。
+  if is_current('/')
+    -
+      const applyHomeFont = `
+        if (window.matchMedia('(max-width: 767px)').matches) {
+          window.addEventListener('load', () => { this.media = 'all' }, { once: true })
+        } else {
+          this.media = 'all'
+        }
+      `
+    link(rel='stylesheet' href=url_for(theme.blog_title_font.font_link) media="print" onload=applyHomeFont)
+  else
+    link(rel='stylesheet' href=url_for(theme.blog_title_font.font_link) media="print" onload="this.media='all'")
 
 //- global config
 !=partial('includes/head/config', {}, {cache: true})

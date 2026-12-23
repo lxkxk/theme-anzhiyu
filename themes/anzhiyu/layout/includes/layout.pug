@@ -11,6 +11,10 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
     if(theme.lantern.enable)
       include ./lantern.pug
   body(data-type="anzhiyu")
+    //- 在 PJAX 替换区域外只加载一次。首页不等下方轮播、音乐等脚本下载后再请求壁纸。
+    - const wallpaperScript = url_for('/js/imgloaded.js?8')
+    if is_current('/')
+      script(async fetchpriority='high' src=wallpaperScript)
     #web_bg
     #an_music_bg
     if theme.preloader.enable
@@ -18,8 +22,12 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
     if (theme.mourn.enable && is_home_first_page())
       include ./mourn.pug
     if page.type !== '404'
-      #body-wrap(class=pageType)
+      #body-wrap(class=pageType data-home-first=is_current('/') ? 'true' : null)
         include ./header/index.pug
+        if is_current('/')
+          //- 首屏节点已解析。imgloaded.js 和 fullpage-loading.pug 各自处理首次进入，站内跳转沿用 PJAX。
+          script.
+            document.dispatchEvent(new Event('home-header-ready'))
         //- 两端仅在首页第一页展示精选，原列表保留在作品页及后续分页。
         - const hasDesktopJournal = is_current('/') && site.data.journal?.enable
         //- 作品只在第一页复用旧版顶部。窄屏仍从分类和文章列表开始。
@@ -68,7 +76,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
 
         footer#footer(style=footer_bg)
           !=partial('includes/footer', {}, {cache: true})
-        
+
         if (theme.agreementPopup && theme.agreementPopup.enable && is_home_first_page())
           - let agreementPopupUrl = theme.agreementPopup.url
           script(defer).
@@ -94,6 +102,8 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
       include ./music.pug
     !=partial('includes/third-party/search/index', {}, {cache: true})
     !=partial('includes/anzhiyu/rightmenu', {}, {cache:true})
+    if !is_current('/')
+      script(async src=wallpaperScript)
     include ./additional-js.pug
 
     //- 弹窗通知

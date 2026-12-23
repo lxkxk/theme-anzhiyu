@@ -6,6 +6,13 @@ comments: false
 
 {% timeline 小站建设进程 %}
 
+<!-- timeline 2026-12-23 -->
+
+1. 再次优化首屏加载速度
+2. 圣诞快乐~
+
+<!-- endtimeline  -->
+
 <!-- timeline 2026-12-20 -->
 
 1. 给网站装修一下~

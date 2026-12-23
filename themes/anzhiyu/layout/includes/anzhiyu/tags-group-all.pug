@@ -1,6 +1,8 @@
 if site.data.creativity
-  //- 手机作品页不加载隐藏的图标。外链失效时在原色块中展示技术名。
+  //- 手机首页和作品页都隐藏技术图标，移入可见区域再请求。作品页保留名称兜底。
   - const tagIconAttrs = page.isWorks ? { loading: 'lazy', onerror: 'this.replaceWith(this.alt)' } : {}
+  if is_current('/')
+    - tagIconAttrs.loading = 'lazy'
   #skills-tags-group-all
     .tags-group-wrapper
       each i in site.data.creativity

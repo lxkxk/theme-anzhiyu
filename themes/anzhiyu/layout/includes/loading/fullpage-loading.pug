@@ -12,10 +12,46 @@ script.
       document.getElementById('loading-box').classList.remove("loaded")
     }
   }
-  window.addEventListener('load',()=> { preloader.endLoading() })
-  setTimeout(function(){preloader.endLoading();},10000)
+  // 首次进入默认保留 10 秒兜底。手机首页在 main.js 绑定菜单后即可展示，无需等待图片和统计。
+  const pageTimeoutMs = 10000
+  const initialTimer = setTimeout(finishInitialLoading, pageTimeoutMs)
+
+  // 首次加载与 PJAX 共用遮罩，站内跳转开始时取消上一次导航的回调。
+  function cancelInitialLoading() {
+    clearTimeout(initialTimer)
+    window.removeEventListener('load', finishInitialLoading)
+    window.removeEventListener('DOMContentLoaded', showHomeWhenReady)
+    document.removeEventListener('home-wallpaper-ready', finishInitialLoading)
+    document.removeEventListener('home-header-ready', onHomeHeaderReady)
+  }
+
+  function finishInitialLoading() {
+    cancelInitialLoading()
+    preloader.endLoading()
+  }
+
+  // 手机有深色底可直接显示。桌面等预览或高清图任一就绪，避免白字落在空白背景上。
+  function showHomeWhenReady() {
+    const hasWallpaper = document.querySelector('#page-header .pl-visible')
+    if (window.matchMedia('(max-width: 767px)').matches || hasWallpaper) {
+      finishInitialLoading()
+      return
+    }
+    document.addEventListener('home-wallpaper-ready', finishInitialLoading, { once: true })
+  }
+
+  // layout.pug 只在首页第一页发出此事件。监听 window 冒泡阶段，先执行 document 上的菜单初始化。
+  function onHomeHeaderReady() {
+    window.addEventListener('DOMContentLoaded', showHomeWhenReady)
+  }
+
+  document.addEventListener('home-header-ready', onHomeHeaderReady, { once: true })
+  window.addEventListener('load', finishInitialLoading)
 
   if (!{theme.pjax && theme.pjax.enable}) {
-    document.addEventListener('pjax:send', () => { preloader.initLoading() })
+    document.addEventListener('pjax:send', () => {
+      cancelInitialLoading()
+      preloader.initLoading()
+    })
     document.addEventListener('pjax:complete', () => { preloader.endLoading() })
   }
