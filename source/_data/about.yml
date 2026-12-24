@@ -44,8 +44,8 @@
   map:
     title: 我现在住在
     StrengthenTitle: 中国,山东
-    background: https://bu.dusays.com/2026/05/07/69fc851696297.jpg
-    backgroundDark: https://bu.dusays.com/2026/05/07/69fc851696297.jpg
+    background: /static/site/about/map.jpg
+    backgroundDark: /static/site/about/map.jpg
   selfInfo:
     selfInfoTips1: 生于
     selfInfoContentYear: 2000
@@ -71,7 +71,7 @@
     game_tips: 爱好游戏（id：眼睛好累呀）
     game_title: 王者
     game_uid: '眼睛好累呀'
-    game_bg: https://bu.dusays.com/2026/05/07/69fc8e3a1fd4d.jpg
+    game_bg: /static/site/about/game.jpg
   comic:
     comic_tips: 爱好影视
     comic_title: 推荐
@@ -115,7 +115,7 @@
   music:
     music_tips: 音乐偏好
     music_title: 邓紫棋、民谣、欧美流行
-    music_bg: https://bu.dusays.com/2026/05/07/69fc8e693201f.jpg
+    music_bg: /static/site/about/music.jpg
     music_link: /music
   reward_list:
     - name: 纸短情长

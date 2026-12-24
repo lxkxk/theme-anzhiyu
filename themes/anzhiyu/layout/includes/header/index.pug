@@ -75,6 +75,29 @@ header#page-header(class=[isHomeClass, {'works-header': page.isWorks}] style=hom
             !=fragment_cache('social', function(){return partial('includes/header/social')})
       #scroll-down
         i.anzhiyufont.anzhiyu-icon-angle-down.scroll-down-effects
+      if is_current('/')
+        //- PJAX 重建时会在页头外执行脚本，按 layout.pug 的首页标记查找本轮页头。
+        script(data-pjax).
+          ;(() => {
+            const header = document.querySelector('#body-wrap[data-home-first] > #page-header.full_page')
+            const now = Date.now()
+            const year = new Date(now + 8 * 3600000).getUTCFullYear()
+            const start = Date.parse(year + '-12-21T00:00:00+08:00')
+            const end = Date.parse(year + '-12-30T00:00:00+08:00')
+            const motion = matchMedia('(prefers-reduced-motion: reduce)')
+            if (!header || now < start || now >= end || motion.matches) return
+
+            // 档期内等首屏解析完再加载装饰，网络失败不阻塞原首页和跨年烟花。
+            const play = () => {
+              if (!header.isConnected) return
+              import('!{url_for("/js/christmas-tree.js?v=1")}')
+                .then(({ playTree }) => playTree(header, end, motion))
+                .catch(() => {})
+            }
+            if (document.readyState === 'loading') {
+              window.addEventListener('DOMContentLoaded', play, { once: true })
+            } else play()
+          })()
     else
       #page-site-info
         h1#site-title=site_title
