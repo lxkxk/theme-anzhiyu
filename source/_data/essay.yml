@@ -1,10 +1,10 @@
 - name: Z☡z·时光 # 姓名
   desc: 把今天，寄给很久以后~ # 首页作者卡和即刻页共用签名
-  avatar: https://bu.dusays.com/2026/05/07/69fc82a9b97cb.jpg # 头像
+  avatar: /static/site/avatar.jpg # 头像
   avatarLink: /about/ # 点击头像跳转链接
   limit: 30
   home_essay: true
-  top_background: https://bu.dusays.com/2026/05/07/69fc834b7e92b.jpg #背景图
+  top_background: /static/wallpaper/mobile-dark-full.webp #背景图
   essay_list:
     # - content:    # 内容
     #   date:       # 时间

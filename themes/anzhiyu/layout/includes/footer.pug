@@ -7,7 +7,7 @@
     - let rightInfo = theme.footer.socialBar.right
     #footer_deal
       each item, index in leftInfo
-        a.deal_link(href=url_for(item.link) title=item.title)
+        a.deal_link(href=item.link ? url_for(item.link) : null aria-disabled=item.link ? null : "true" title=item.title)
           if (item.icon.startsWith("fa"))
             i(class=`${item.icon}`)
           else if (item.icon.startsWith("icon"))
@@ -17,7 +17,7 @@
             i.anzhiyufont(class=`${item.icon}`)
       img.footer_mini_logo(loading=footerImageLoading title="返回顶部", alt="返回顶部" onclick="anzhiyu.scrollToDest(0, 500)", src=centerImg, size="50px")
       each item, index in rightInfo
-        a.deal_link(href=url_for(item.link) title=item.title)
+        a.deal_link(href=item.link ? url_for(item.link) : null aria-disabled=item.link ? null : "true" title=item.title)
           if (item.icon.startsWith("fa"))
             i(class=`${item.icon}`)
           else if (item.icon.startsWith("icon"))
@@ -74,9 +74,9 @@ if theme.footer.footerBar && theme.footer.footerBar.enable
         loading=footerImageLoading
         width="1948"
         height="236"
-        src="https://bu.dusays.com/2024/10/20/6714876d5df6e.png"
+        src="/static/site/footer/animals-main.webp"
         onerror="this.onerror=null;this.src='/img/404.jpg';"
-        data-lazy-src="https://bu.dusays.com/2025/09/08/68be7e39758fd.webp"
+        data-lazy-src="/static/site/footer/animals.webp"
         alt="动物"
         data-ll-status="loaded"
     )
@@ -101,7 +101,8 @@ if theme.footer.footerBar && theme.footer.footerBar.enable
         each item in theme.footer.footerBar.linkList
           a.footer-bar-link(href=url_for(item.link) title=item.text)=item.text
         if theme.footer.footerBar.cc.enable
-          a.footer-bar-link.cc(href=url_for(theme.footer.footerBar.cc.link) title="cc协议")
+          - const ccLink = theme.footer.footerBar.cc.link
+          a.footer-bar-link.cc(href=ccLink ? url_for(ccLink) : null aria-disabled=ccLink ? null : "true" title="cc协议")
             i.anzhiyufont.anzhiyu-icon-copyright-line
             i.anzhiyufont.anzhiyu-icon-creative-commons-by-line
             i.anzhiyufont.anzhiyu-icon-creative-commons-nc-line

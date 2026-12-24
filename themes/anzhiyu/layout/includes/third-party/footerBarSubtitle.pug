@@ -3,37 +3,41 @@
 
 case source
   when 1
+    //- 一言或打字库不可用时使用站内句子，PJAX 离开后不更新新页面。
     script.
-      function subtitleType () {
-        fetch('https://v1.hitokoto.cn')
-          .then(response => response.json())
-          .then(data => {
-            if (!{effect}) {
-              const from = '出自 ' + data.from
-              const sub = !{JSON.stringify(subContent)}
-              sub.unshift(data.hitokoto, from)
-              window.typed = new Typed('#footer-type-tips', {
-                strings: sub,
-                startDelay: !{startDelay},
-                typeSpeed: !{typeSpeed},
-                loop: !{loop},
-                backSpeed: !{backSpeed},
-              })
-            } else {
-              document.getElementById('footer-type-tips').innerHTML = data.hitokoto
-            }
-          })
-      }
-
-      if (!{effect}) {
-        if (typeof Typed === 'function') {
-          subtitleType()
-        } else {
-          getScript('!{url_for(theme.asset.typed)}').then(subtitleType)
+      ;(async () => {
+        const target = document.getElementById('footer-type-tips')
+        if (!target) return
+        const fallback = !{JSON.stringify(theme.footer.footerBar.subTitle.fallback || subContent[0] || config.description || config.title)}
+        const controller = typeof AbortController === 'function' ? new AbortController() : null
+        const timer = setTimeout(() => controller?.abort(), 4500)
+        try {
+          const response = await fetch('https://v1.hitokoto.cn', { signal: controller?.signal })
+          if (!response.ok) throw new Error('Hitokoto ' + response.status)
+          const data = await response.json()
+          if (typeof data.hitokoto !== 'string' || !data.hitokoto.trim()) throw new Error('Empty hitokoto')
+          if (!{effect}) {
+            if (typeof Typed !== 'function') await getScript('!{url_for(theme.asset.typed)}')
+            if (!target.isConnected) return
+            const strings = !{JSON.stringify(subContent)}
+            if (data.from) strings.unshift('出自 ' + data.from)
+            strings.unshift(data.hitokoto)
+            window.typed = new Typed(target, {
+              strings, contentType: 'text',
+              startDelay: !{startDelay},
+              typeSpeed: !{typeSpeed},
+              loop: !{loop},
+              backSpeed: !{backSpeed},
+            })
+          } else {
+            target.textContent = data.hitokoto
+          }
+        } catch {
+          if (target.isConnected) target.textContent = fallback
+        } finally {
+          clearTimeout(timer)
         }
-      } else {
-        subtitleType()
-      }
+      })()
 
   when 2
     script.

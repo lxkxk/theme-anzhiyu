@@ -17,7 +17,7 @@ works_path: /works/
 works_banner:
   tips: 今日状态
   title: 想大睡三天三夜
-  image: https://bu.dusays.com/2026/05/07/69fc93d21342c.jpg
+  image: /static/site/covers/works.jpg
   link: /
 daily: /dailyPhoto/
 # 相册地址对应 album.yml 的 path_name。首页图片和标题在照片记录的 home_preview 中维护。

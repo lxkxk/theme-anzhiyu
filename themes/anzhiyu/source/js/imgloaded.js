@@ -81,26 +81,16 @@
   const ldconfig = {
     light: {
       smallSrc: "/static/wallpaper/desktop-light.jpg", // 电脑浅色预览，换原图时同步更新。
-      largeSrc: "https://bu.dusays.com/2026/05/07/69fc91fca2eb4.png", //浅色模式 大图链接 最终显示的图片
+      largeSrc: "/static/wallpaper/desktop-light-full.webp", // 电脑浅色原图
       mobileSmallSrc: "/static/wallpaper/mobile-light.jpg", // 手机浅色预览
-      mobileLargeSrc: "https://bu.dusays.com/2026/05/07/69fc92f2bc433.jpg", //手机端浅色大图链接 最终显示的图片
-      // mobileSmallSrc: 'https://i.imgs.ovh/2026/02/11/yID2rq.jpeg', //手机端浅色小图链接 尽可能配置小于100k的图片
-      // mobileLargeSrc: 'https://i.imgs.ovh/2026/02/11/yID2rq.jpeg', //手机端浅色大图链接 最终显示的图片
-      // mobileSmallSrc: 'https://bu.dusays.com/2026/10/06/6ac3ca83a4257.jpg', //手机端浅色小图链接 尽可能配置小于100k的图片
-      // mobileLargeSrc: 'https://bu.dusays.com/2026/10/06/6ac3ca83a4257.jpg', //手机端浅色大图链接 最终显示的图片
+      mobileLargeSrc: "/static/wallpaper/mobile-light-full.jpg", // 手机浅色原图
       enableRoutes: ["/"],
     },
     dark: {
       smallSrc: "/static/wallpaper/desktop-dark.jpg", // 电脑深色预览
-      largeSrc: "https://bu.dusays.com/2026/05/07/69fc91fb121ef.png", //深色模式 大图链接 最终显示的图片
-      // mobileSmallSrc: 'https://bu.dusays.com/2026/05/07/69fc91f9bc021.jpg', //手机端深色模式小图链接 尽可能配置小于100k的图片
-      // mobileLargeSrc: 'https://bu.dusays.com/2026/05/07/69fc91f9bc021.jpg', //手机端深色大图链接 最终显示的图片
-      // mobileSmallSrc: 'https://i.imgs.ovh/2026/01/29/yMUqmq.jpeg', //手机端深色模式小图链接 尽可能配置小于100k的图片
-      // mobileLargeSrc: 'https://i.imgs.ovh/2026/01/29/yMUqmq.jpeg', //手机端深色大图链接 最终显示的图片
-      // mobileSmallSrc: 'https://bu.dusays.com/2026/10/06/6ac3ca839cde0.jpg', //手机端深色模式小图链接 尽可能配置小于100k的图片
-      // mobileLargeSrc: 'https://bu.dusays.com/2026/10/06/6ac3ca839cde0.jpg', //手机端深色大图链接 最终显示的图片
+      largeSrc: "/static/wallpaper/desktop-dark-full.webp", // 电脑深色原图
       mobileSmallSrc: "/static/wallpaper/mobile-dark.jpg", // 手机深色预览
-      mobileLargeSrc: "https://bu.dusays.com/2026/05/07/69fc834b7e92b.jpg", // 手机深色原图
+      mobileLargeSrc: "/static/wallpaper/mobile-dark-full.webp", // 手机深色原图
       enableRoutes: ["/"],
     },
   };

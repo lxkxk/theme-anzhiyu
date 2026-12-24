@@ -114,34 +114,53 @@ function fetchRandomPost() {
   if (randomPostClick * fdata.hungryFish + fdata.defaultFish < randomPostTimes && Math.round(Math.random()) == 0) {
     document.getElementById("random-post").innerHTML =
       "因为只钓鱼不吃鱼，过分饥饿导致本次钓鱼失败...(点击任意一篇钓鱼获得的文章即可恢复）";
+    document.querySelector(".random-post-start").style.opacity = "1";
     randomPostWorking = false;
   } else {
-    fetch(UserConfig.private_api_url + 'all.json')
-      .then(res => res.json())
-      .then(json => {
-        let randomArticle = json.article_data[Math.floor(Math.random() * json.article_data.length)];
-        let { title, link, author } = randomArticle;
-        window.setTimeout(() => {
-          document.getElementById("random-post").innerHTML =
-            randomPostTipsItem +
-            `来自友链 <b>` +
-            author +
-            `</b> 的文章：<a class="random-friends-post" onclick="randomClickLink()" target="_blank" href="` +
-            link +
-            `" rel="external nofollow">` +
-            title +
-            `</a>`;
-          randomPostTimes += 1;
-          localStorage.setItem("randomPostTimes", randomPostTimes);
-          document.querySelector(".random-post-start").style.opacity = "1";
-        }, randomTime);
+    // 仅让发起请求的卡片接收结果，避免 PJAX 切页后的延迟回调写入下一页。
+    const card = document.getElementById("random-post");
+    const trigger = document.querySelector(".random-post-start");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    fetch(UserConfig.private_api_url + "all.json", { signal: controller.signal })
+      .then(res => {
+        if (!res.ok) throw new Error("Feed unavailable");
+        return res.json();
       })
-      .catch(error => {
-        console.error('Error fetching data:', error);
-        document.getElementById("random-post").innerHTML = "获取文章失败，请稍后再试。";
+      .then(async json => {
+        const articles = json?.article_data;
+        if (!Array.isArray(articles) || !articles.length) throw new Error("Empty feed");
+        const { title, link, author } = articles[Math.floor(Math.random() * articles.length)];
+        if (!title || !author || !/^https?:\/\//i.test(link)) throw new Error("Invalid article");
+        if (randomTime) await new Promise(resolve => setTimeout(resolve, randomTime));
+        if (!card.isConnected) return;
+        const name = document.createElement("b");
+        name.textContent = author;
+        const article = document.createElement("a");
+        article.className = "random-friends-post";
+        article.href = link;
+        article.target = "_blank";
+        article.rel = "external nofollow noopener";
+        article.onclick = randomClickLink;
+        article.textContent = title;
+        card.replaceChildren(randomPostTipsItem + "来自友链 ", name, " 的文章：", article);
+        randomPostTimes += 1;
+        try {
+          localStorage.setItem("randomPostTimes", randomPostTimes);
+        } catch {
+          // 本次随机浏览不依赖持久化。
+        }
+      })
+      .catch(() => {
+        if (!card.isConnected) return;
+        card.textContent = "获取文章失败，请稍后再试。";
       })
       .finally(() => {
-        randomPostWorking = false;
+        clearTimeout(timer);
+        if (card.isConnected) {
+          trigger.style.opacity = "1";
+          randomPostWorking = false;
+        }
       });
   }
 }

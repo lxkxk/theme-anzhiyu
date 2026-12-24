@@ -3,8 +3,19 @@
 
 script.
   (() => {
+    const wrap = document.getElementById('twikoo-wrap')
+    if (!wrap) return
+    // 评论头像由 Twikoo 动态插入，只替换加载失败的头像，不影响评论正文图片。
+    wrap.addEventListener('error', event => {
+      const img = event.target
+      if (img.matches?.('.tk-avatar img') && !img.dataset.localFallback) {
+        img.dataset.localFallback = 'true'
+        img.src = '/img/favicon.ico'
+      }
+    }, true)
+
     const init = () => {
-      twikoo.init(Object.assign({
+      return twikoo.init(Object.assign({
         el: '#twikoo-wrap',
         envId: '!{envId}',
         region: '!{region}',
@@ -14,9 +25,13 @@ script.
       }, !{JSON.stringify(option)}))
     }
 
+    // 加载失败时只收起空容器，保留已渲染的表单和评论内容。
+    const onUnavailable = () => {
+      if (wrap.isConnected && !wrap.childElementCount) wrap.hidden = true
+    }
     const loadTwikoo = () => {
       if (typeof twikoo === 'object') setTimeout(runFn,0)
-      else getScript('!{url_for(theme.asset.twikoo)}').then(runFn)
+      else getScript('!{url_for(theme.asset.twikoo)}').then(runFn).catch(onUnavailable)
     }
 
     const getCount = () => {
@@ -35,7 +50,8 @@ script.
     }
 
     const runFn = () => {
-      init();
+      if (!wrap.isConnected) return
+      Promise.resolve().then(init).catch(onUnavailable)
       !{count ? 'GLOBAL_CONFIG_SITE.isPost && getCount()' : ''}
     }
 

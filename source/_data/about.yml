@@ -1,6 +1,6 @@
 - class_name: 关于页
   subtitle: 重新出发吗 更渴望未来✨
-  avatarImg: https://bu.dusays.com/2026/05/07/69fc82a9b97cb.jpg
+  avatarImg: /static/site/avatar.jpg
   avatarSkills:
     left:
       - 🤖️ 数码科技爱好者
@@ -36,7 +36,7 @@
         color: '#357ef5'
       - desc: 计算机信息与技术
         color: '#357ef5'
-    img: https://bu.dusays.com/2023/04/21/644287166329b.png
+    img: '' # 原图已失效，沿用生涯卡片的纯文字布局。
   statistic:
     link: /archives
     text: 文章隧道
@@ -94,23 +94,23 @@
     comic_list:
       - name: 约定的梦幻岛
         href: https://www.bilibili.com/bangumi/media/md5267750/?spm_id_from=666.25.b_6d656469615f6d6f64756c65.1
-        cover: https://img02.anheyu.com/adminuploads/1/2022/12/13/63988658aa1b1.webp
+        cover: /static/site/about/neverland.webp
       - name: 咒术回战
         href: https://www.bilibili.com/bangumi/media/md28229899/?spm_id_from=666.25.b_6d656469615f6d6f64756c65.1
-        cover: https://img02.anheyu.com/adminuploads/1/2022/12/13/6398864e572ed.webp
+        cover: /static/site/about/jujutsu.webp
       - name: 紫罗兰永恒花园
         href: https://www.bilibili.com/bangumi/media/md8892/?spm_id_from=666.25.b_6d656469615f6d6f64756c65.1
-        cover: https://img02.anheyu.com/adminuploads/1/2022/12/13/639886315d658.webp
+        cover: /static/site/about/violet.webp
       - name: 鬼灭之刃
         href: https://www.bilibili.com/bangumi/media/md22718131/?spm_id_from=666.25.b_6d656469615f6d6f64756c65.1
-        cover: https://img02.anheyu.com/adminuploads/1/2022/12/13/639886403d472.webp
+        cover: /static/site/about/demon-slayer.webp
       - name: JOJO的奇妙冒险 黄金之风
         href: https://www.bilibili.com/bangumi/media/md135652/?spm_id_from=666.25.b_6d656469615f6d6f64756c65.1
-        cover: https://img02.anheyu.com/adminuploads/1/2022/12/13/6398862649585.webp
+        cover: /static/site/about/jojo.webp
   like:
     like_tips: 关注偏好
     like_title: 数码科技
-    like_bg: https://img02.anheyu.com/adminuploads/1/2022/09/24/632f0dd8f33c6.webp
+    like_bg: /static/site/about/digital.webp
     like_bottom: 手机、电脑软硬件
   music:
     music_tips: 音乐偏好

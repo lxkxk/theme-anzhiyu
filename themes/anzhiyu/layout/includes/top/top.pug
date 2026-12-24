@@ -21,7 +21,7 @@ if home_top_config.enable
         .categoryGroup
           each item in home_top_config.category
             .categoryItem(style=`box-shadow:${item.shadow}`)
-              a.categoryButton(href=url_for(item.path) class=`${item.class}`)
+              a.categoryButton(href=item.path ? url_for(item.path) : null aria-disabled=item.path ? null : "true" class=`${item.class}`)
                 span.categoryButtonText=item.name
                 if (item.icon.startsWith("fa"))
                   i(class=`${item.icon}`)

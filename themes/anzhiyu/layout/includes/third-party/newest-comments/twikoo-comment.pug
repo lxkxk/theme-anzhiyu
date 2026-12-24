@@ -14,7 +14,12 @@ script.
       return content
     }
 
+    // 评论接口和本地脚本都可能失败，失败时仅更新发起请求的侧栏。
     const getComment = () => {
+      const target = document.querySelector('#card-newest-comments .aside-list')
+      const showError = () => {
+        if (target?.isConnected) target.textContent = "!{_p('aside.card_newest_comments.error')}"
+      }
       const runTwikoo = () => {
         twikoo.getRecentComments({
           envId: '!{theme.twikoo.envId}',
@@ -32,18 +37,20 @@ script.
             }
           })
 
-          saveToLocal.set('twikoo-newest-comments', JSON.stringify(twikooArray), !{theme.newest_comments.storage}/(60*24))
+          if (!target?.isConnected) return
           generateHtml(twikooArray)
-        }).catch(function (err) {
-          const $dom = document.querySelector('#card-newest-comments .aside-list')
-          $dom.textContent= "!{_p('aside.card_newest_comments.error')}"
-        })
+          try {
+            saveToLocal.set('twikoo-newest-comments', JSON.stringify(twikooArray), !{theme.newest_comments.storage}/(60*24))
+          } catch {
+            // 禁用本地存储时仍展示本次评论。
+          }
+        }).catch(showError)
       }
 
       if (typeof twikoo === 'object') {
         runTwikoo()
       } else {
-        getScript('!{url_for(theme.asset.twikoo)}').then(runTwikoo)
+        getScript('!{url_for(theme.asset.twikoo)}').then(runTwikoo).catch(showError)
       }
     }
 
@@ -56,7 +63,7 @@ script.
 
           if (!{theme.newest_comments.avatar}) {
             const name = '!{theme.lazyload.enable ? "data-lazy-src" : "src"}'
-            result += `<a href='${array[i].url}' class='thumbnail'><img ${name}='${array[i].avatar}' alt='${array[i].nick}'><div class='name'><span>${array[i].nick} </span></div></a>`
+            result += `<a href='${array[i].url}' class='thumbnail'><img ${name}='${array[i].avatar}' onerror="this.onerror=null;this.src='/img/favicon.ico'" alt='${array[i].nick}'><div class='name'><span>${array[i].nick} </span></div></a>`
           }
           
           result += `<div class='content'>
@@ -76,12 +83,14 @@ script.
 
     const newestCommentInit = () => {
       if (document.querySelector('#card-newest-comments .aside-list')) {
-        const data = saveToLocal.get('twikoo-newest-comments')
-        if (data) {
-          generateHtml(JSON.parse(data))
-        } else {
-          getComment()
+        // 缓存不可用时按首次访问获取评论。
+        try {
+          const cached = JSON.parse(saveToLocal.get('twikoo-newest-comments'))
+          if (Array.isArray(cached)) return generateHtml(cached)
+        } catch {
+          // 损坏的缓存由下次成功响应覆盖。
         }
+        getComment()
       }
     }
 

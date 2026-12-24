@@ -1517,41 +1517,48 @@ const anzhiyuPopupManager = {
   },
 };
 const NaoKuo = {
-  // 欢迎语
+  // 腾讯地图 JSONP 使用固定回调。快速切页共用一个请求，失败时保留模板中的通用欢迎语。
+  pendingLocation: null,
   setWelcome_info: async () => {
-    if (!document.getElementById("welcome-info")) return;
+    const target = document.getElementById("welcome-info");
+    if (!target) return;
 
-    let ipLoacation = saveToLocal.get('welcome-info');
-
+    // 只有能计算距离并显示地区的定位结果才可复用。
+    const valid = data => data?.status === 0 && data.result?.ad_info?.nation &&
+      Number.isFinite(data.result.location?.lat) && Number.isFinite(data.result.location?.lng);
+    let data;
     try {
-      if (!ipLoacation) {
-        return new Promise((resolve, reject) => {
-          var script = document.createElement('script');
-          var url = `https://apis.map.qq.com/ws/location/v1/ip?key=NMIBZ-22AKN-Z3MFE-SNUHT-ZMCAS-OXB7E&output=jsonp`;
-          script.src = url;
-
-          window.QQmap = (data) => {
-            if (data.status === 0) {
-              // console.info(data);
-              ipLoacation = data;
-              saveToLocal.set('welcome-info', ipLoacation, 0.5);
-              NaoKuo.showWelcome(ipLoacation);
-              resolve();
-            } else {
-              reject(new Error('Failed to fetch location data'));
-            }
-            document.body.removeChild(script);
-            delete window.QQmap;
-          };
-          document.body.appendChild(script);
-        });
-      } else {
-        await Promise.resolve(); // 确保在同步代码路径上也能保持异步风格
-        NaoKuo.showWelcome(ipLoacation);
-      }
-    } catch (err) {
-      console.error("Error fetching data:", err);
+      data = saveToLocal.get("welcome-info");
+    } catch {
+      // 存储受限时仍允许本次定位。
     }
+    if (!valid(data)) {
+      if (!NaoKuo.pendingLocation) {
+        NaoKuo.pendingLocation = new Promise(resolve => {
+          const script = document.createElement("script");
+          // 成功、超时、网络错误均释放回调，下一次导航可以重新尝试。
+          const finish = result => {
+            clearTimeout(timer);
+            script.remove();
+            delete window.QQmap;
+            resolve(result);
+          };
+          const timer = setTimeout(() => finish(null), 5000);
+          window.QQmap = finish;
+          script.onerror = () => finish(null);
+          script.src = `https://apis.map.qq.com/ws/location/v1/ip?key=NMIBZ-22AKN-Z3MFE-SNUHT-ZMCAS-OXB7E&output=jsonp`;
+          document.body.appendChild(script);
+        }).finally(() => { NaoKuo.pendingLocation = null; });
+      }
+      data = await NaoKuo.pendingLocation;
+      if (!valid(data) || !target.isConnected) return;
+      try {
+        saveToLocal.set("welcome-info", data, 0.5);
+      } catch {
+        // 无法持久化时只展示当前页面。
+      }
+    }
+    NaoKuo.showWelcome(data);
   },
   //根据经纬度计算两点距离(点1经度,点1纬度,点2经度,点2纬度)
   getDistance: (e1, n1, e2, n2) => {
@@ -1574,7 +1581,7 @@ const NaoKuo = {
       IP = ipStore.result.ip || "未知";
     // 经纬度 116.04219, 39.88517-北京朝阳  117.06523, 36.68073-济南历城区
     let dist = NaoKuo.getDistance(117.06523, 36.68073, ipStore.result.location.lng, ipStore.result.location.lat),
-      address,
+      address = ipStore.result.ad_info.nation,
       welcome_info;
     //根据国家、省份、城市信息自定义欢迎语
     //海外地区不支持省份及城市信息
@@ -1604,7 +1611,7 @@ const NaoKuo = {
         welcome_info = "Hello, friend from Canada";
         break;
       case "中国":
-        address = ipStore.result.ad_info.province + " " + ipStore.result.ad_info.city;
+        address = [ipStore.result.ad_info.province, ipStore.result.ad_info.city].filter(Boolean).join(" ") || address;
         switch (ipStore.result.ad_info.province) {
           case "北京市":
             address = "北京市";

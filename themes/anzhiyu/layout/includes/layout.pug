@@ -12,7 +12,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
       include ./lantern.pug
   body(data-type="anzhiyu")
     //- 在 PJAX 替换区域外只加载一次。首页不等下方轮播、音乐等脚本下载后再请求壁纸。
-    - const wallpaperScript = url_for('/js/imgloaded.js?8')
+    - const wallpaperScript = url_for('/js/imgloaded.js?9')
     if is_current('/')
       script(async fetchpriority='high' src=wallpaperScript)
     #web_bg

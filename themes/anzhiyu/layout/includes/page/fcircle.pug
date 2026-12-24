@@ -18,6 +18,9 @@ if theme.friends_lite.enable
       border-top-color: var(--anzhiyu-theme)!important;
       border-bottom-color: var(--anzhiyu-theme)!important;
     }
+    .fcircle_page .title-h2-a:has(+ #friend-circle-lite-root:empty) {
+      display: none;
+    }
     #load-more-btn:hover {
       background: var(--anzhiyu-theme)!important;
     }
@@ -43,6 +46,7 @@ if theme.friends_lite.enable
     .title-h2-a
       .title-h2-a-left
         h2 🐟 鱼塘
+    //- 远程组件未挂载时隐藏空鱼塘，保留上方的“全部友链”入口。
     #friend-circle-lite-root
 
   script.
@@ -53,5 +57,5 @@ if theme.friends_lite.enable
         error_img: '#{theme.friends_lite.error_img}'
       }
     }
-  script(src=theme.friends_lite.fclite_js_url)
+  script(defer src=theme.friends_lite.fclite_js_url)
   script(defer data-pjax src=url_for(theme.asset.random_friends_post_js))

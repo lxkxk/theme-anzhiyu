@@ -39,7 +39,7 @@ nav:
       item:
         - name: 哲风壁纸
           link: https://haowallpaper.com/
-          # icon: https://image.anheyu.com/favicon.ico
+          icon: /static/site/nav.ico
 
 # mourn （哀悼日，指定日期网站简单变灰，不包括滚动条）
 # 注意： 仅网站首页变灰，其他页面正常显示
@@ -156,7 +156,7 @@ favicon: /favicon.ico
 
 # Avatar (头像)
 avatar:
-  img: https://bu.dusays.com/2026/05/07/69fc82a9b97cb.jpg
+  img: /static/site/avatar.jpg
   effect: false
 
 # Disable all banner image
@@ -335,6 +335,7 @@ addtoany:
 comments:
   # Up to two comments system, the first will be shown as default
   # Choose: Valine/Waline/Twikoo/Artalk
+  privacyLink: '' # 隐私政策页发布后填入地址，留空保留文字。
   use: Twikoo # Twikoo/Waline
   text: true # Display the comment name next to the button
   # lazyload: The comment system will be load when comment element enters the browser's viewport.
@@ -458,37 +459,37 @@ footer:
     offduty_img: /img/svg/sunFlower-打烊了-6adea8.svg
     offduty_description: 下班了就该开开心心的玩耍，嘿嘿~
   # 徽标部分配置项 https://shields.io/
-  # https://img.shields.io/badge/CDN-jsDelivr-orange?style=flat&logo=jsDelivr
+  # 徽标随站发布，更新时替换 source/static/site/footer 下对应的 SVG。
   bdageitem:
     enable: true
     list:
       - link: https://hexo.io/ #徽标指向网站链接
-        shields: https://npm.elemecdn.com/anzhiyu-blog@2.1.5/img/badge/Frame-Hexo.svg #徽标API
+        shields: /static/site/footer/hexo.svg #徽标API
         message: 博客框架为Hexo_v5.4.0 #徽标提示语
       - link: https://butterfly.js.org/ #徽标指向网站链接
-        shields: https://img.shields.io/badge/Theme-Butterfly-6513df?style=flat&logo=bitdefender #徽标API
+        shields: /static/site/footer/butterfly.svg #徽标API
         message: 借鉴butterfly #徽标提示语
       - link: https://www.jsdelivr.com/ #徽标指向网站链接
-        shields: https://img.shields.io/badge/CDN-jsDelivr-orange?style=flat&logo=jsDelivr #徽标API
+        shields: /static/site/footer/jsdelivr.svg #徽标API
         message: jsDelivr加速 #徽标提示语
       - link: https://blog.anheyu.com/
-        shields: https://npm.elemecdn.com/anzhiyu-theme-static@1.0.9/img/Theme-AnZhiYu-2E67D3.svg
+        shields: /static/site/footer/anzhiyu.svg
         message: 本站使用AnZhiYu主题
       - link: https://www.dogecloud.com/
-        shields: https://npm.elemecdn.com/anzhiyu-blog@2.2.0/img/badge/CDN-多吉云-3693F3.svg
+        shields: /static/site/footer/dogecloud.svg
         message: 本站使用多吉云为静态资源提供CDN加速
       - link: https://github.com/
-        shields: https://npm.elemecdn.com/anzhiyu-blog@2.1.5/img/badge/Source-Github.svg
+        shields: /static/site/footer/github.svg
         message: 本站项目由Github托管
       - link: http://creativecommons.org/licenses/by-nc-sa/4.0/
-        shields: https://npm.elemecdn.com/anzhiyu-blog@2.2.0/img/badge/Copyright-BY-NC-SA.svg
+        shields: /static/site/footer/cc-by-nc-sa.svg
         message: 本站采用知识共享署名-非商业性使用-相同方式共享4.0国际许可协议进行许可
   socialBar:
     enable: true
-    centerImg: https://bu.dusays.com/2026/05/07/69fc82a9b97cb.jpg
+    centerImg: /static/site/avatar.jpg
     left:
       - title: email
-        link:
+        link: '' # 待配置 mailto 地址。
         icon: anzhiyu-icon-envelope
       - title: 微博
         link: https://weibo.com/
@@ -553,7 +554,7 @@ footer:
     authorLink: /
     cc:
       enable: true
-      link: /copyright
+      link: '' # 版权页待定，保留图标。
     linkList:
       - link: https://github.com/anzhiyu-c/hexo-theme-anzhiyu
         text: 主题
@@ -580,9 +581,9 @@ footer:
       # source: 3  调用今日诗词（简体） https://www.jinrishici.com/
       # subtitle 会先显示 source , 再显示 sub 的内容
       source: 1
+      fallback: 生活明朗，万物可爱，人间值得，未来可期。
       # 如果关闭打字效果，subtitle 只会显示 sub 的第一行文字
       sub:
-        # - 生活明朗&#44; 万物可爱&#44; 人间值得&#44; 未来可期.
 
 # Analysis
 # --------------------------------------
@@ -821,7 +822,7 @@ preloader:
   source: 3
   # pace theme (see https://codebyzach.github.io/pace/)
   pace_css_url:
-  avatar: https://bu.dusays.com/2026/05/07/69fc82a9b97cb.jpg # 自定加载动画义头像
+  avatar: /static/site/avatar.jpg # 自定义加载动画头像
 
 # aside (侧边栏)
 # --------------------------------------
@@ -843,7 +844,7 @@ aside:
 
   card_announcement:
     enable: true
-    content: <div id="welcome-info"></div>
+    content: <div id="welcome-info">欢迎来到我的博客~</div>
   card_weixin:
     enable: false
     face: https://bu.dusays.com/2023/01/13/63c02edf44033.png
@@ -1090,7 +1091,7 @@ home_top:
       class: blue
       icon: anzhiyu-icon-dove
     - name: 好用网站集合
-      path: /categories/大学生涯/
+      path: '' # 暂无对应分类，保留卡片。
       shadow: var(--anzhiyu-shadow-red)
       class: red
       icon: anzhiyu-icon-fire
@@ -1326,11 +1327,11 @@ CDN:
     # 2026-11-27 将下方使用 /vendor/ 路径的第三方资源迁到站点同域，减少公共 CDN 响应慢对页面的影响。
     # /vendor/ 对应 source/vendor。升级时放入新的版本目录并更新这里的路径，同时保留样式和字体的相对位置。
     # 与 layout.pug 的壁纸脚本同步更新，防止旧样式将新图片拉伸。
-    main_css: /css/index.css?v=8
+    main_css: /css/index.css?v=9
     # main:
-    # utils:
+    utils: /js/utils.js?v=2
     # translate:
-    # random_friends_post_js:
+    random_friends_post_js: /js/anzhiyu/random_friends_post.js?v=2
     # right_click_menu_js:
     # comment_barrage_js:
     # ai_abstract_js:
@@ -1399,7 +1400,7 @@ friends_lite:
   fclite_js_url: https://fc.ruom.top/main/fclite.js # 轻量朋友圈的js
   private_api_url: https://fc.ruom.top/ # 获取json的API URL
   page_turning_number: 20 # 每页显示的文章数量
-  error_img: https://cdn.bsgun.cn/Hexo-static/img/error-404.avif # 404图片 URL
+  error_img: /img/404.jpg # 404图片 URL
   top_background: https://i.imgs.ovh/2025/09/09/77NIla.webp # 顶部背景图片 URL
   top_tips: 使用 轻量友链朋友圈 订阅友链最新文章 # 顶部提示文本
 #envelope_comment
