@@ -8,15 +8,14 @@ comments: false
 
 <!-- timeline 2026-12-24 -->
 
-1. 优化首屏加载速度12s => 3.5s
-2. Merry Christmas ～ 🎄🎄🎄
+- Merry Christmas ～ 🎄🎄🎄
 
 <!-- endtimeline  -->
 
 <!-- timeline 2026-12-20 -->
 
 1. 给网站装修一下~
-2. 增加一些圣诞元素
+2. 优化首屏加载速度12s => 3.5s
 3. 修复了好多已知问题
 
 <!-- endtimeline  -->

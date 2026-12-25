@@ -49,7 +49,7 @@ header#page-header(class=[isHomeClass, {'works-header': page.isWorks}] style=hom
           else
             img#post-top-bg(class='nolazyload' src=bg_img)
 
-    else if is_home() 
+    else if is_home()
       #site-info
         if is_current('/')
           include ./new-year.pug
@@ -83,14 +83,14 @@ header#page-header(class=[isHomeClass, {'works-header': page.isWorks}] style=hom
             const now = Date.now()
             const year = new Date(now + 8 * 3600000).getUTCFullYear()
             const start = Date.parse(year + '-12-21T00:00:00+08:00')
-            const end = Date.parse(year + '-12-30T00:00:00+08:00')
+            const end = Date.parse(year + '-12-29T00:00:00+08:00')
             const motion = matchMedia('(prefers-reduced-motion: reduce)')
             if (!header || now < start || now >= end || motion.matches) return
 
             // 档期内等首屏解析完再加载装饰，网络失败不阻塞原首页和跨年烟花。
             const play = () => {
               if (!header.isConnected) return
-              import('!{url_for("/js/christmas-tree.js?v=1")}')
+              import('!{url_for("/js/christmas-tree.js?v=2")}')
                 .then(({ playTree }) => playTree(header, end, motion))
                 .catch(() => {})
             }

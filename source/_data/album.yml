@@ -9,34 +9,34 @@
   album_list:
     - date: 2026-11-1
       content: 展示厨艺-番茄炖牛腩
-      image: 
+      image:
         - https://bu.dusays.com/2026/10/26/6adf5c1867771.jpg
         - https://bu.dusays.com/2026/11/15/6af9b6b012e94.jpg
     - date: 2026-09-25
       content: 过节
-      image: 
+      image:
         - https://bu.dusays.com/2026/10/26/6adf5c18ae183.jpg
         - https://bu.dusays.com/2026/10/26/6adf5c189d823.jpg
         - https://bu.dusays.com/2026/10/26/6adf5c18aeee6.jpg
         - https://bu.dusays.com/2026/10/26/6adf5c1ac3f85.jpg
     - date: 2026-08-23
       content: 把含羞草养开花了 -- 2026-08
-      image: 
+      image:
         - https://bu.dusays.com/2026/10/26/6adf5c18a1863.jpg
         - https://bu.dusays.com/2026/10/26/6adf5c196eeca.jpg
     # - date: 2026-08-01
     #   content: 一把颜值天花板的智能锁 -- 2026-08
-    #   image: 
+    #   image:
     #     - https://bu.dusays.com/2026/08/23/6a8ab167aefd1.jpg
     #     - https://bu.dusays.com/2026/08/23/6a8ab16c83a04.png
     - date: 2026-07-20
       content: 经过数日打造的小家 -- 2026-07
-      image: 
+      image:
         - https://bu.dusays.com/2026/08/23/6a8ab190eb80a.jpg
         - https://bu.dusays.com/2026/12/13/6b1e20835ec9f.jpg
     - date: 2026-02-01
       content: 临走前再看一次天安门 -- 2026-02
-      image: 
+      image:
         - https://bu.dusays.com/2026/05/06/69fb4226aa1a2.jpg
         - https://bu.dusays.com/2026/05/06/69fb445c7877e.jpg
         - https://bu.dusays.com/2026/04/30/69f35510e2267.jpg
@@ -52,10 +52,10 @@
         - https://bu.dusays.com/2026/10/26/6adf5c1857768.jpg
     - date: 2026-01-16
       content: 心心念念的电脑,终于拿下 -- 2026-01
-      image: 
+      image:
         - https://bu.dusays.com/2026/05/06/69fb437ac0ceb.jpg
         - https://bu.dusays.com/2026/05/06/69fb43ed4cf68.jpg
-    - date: 2026-01-03  
+    - date: 2026-01-03
       content: 应该够真实了吧
       image:
         - https://bu.dusays.com/2026/04/30/69f35817acfa8.jpg
@@ -121,7 +121,7 @@
         - https://bu.dusays.com/2026/05/07/69fc7fd84f117.jpg
     - date: 2024-05-03 18:00:00
       content: 烟台到大连的海上--2024-05
-      home_preview: { title: 从烟台到大连, cover: /static/journal/at-sea.webp }
+      home_preview: { title: 烟台到长岛, cover: /static/journal/at-sea.webp }
       address: 山东-烟台
       image:
         - https://bu.dusays.com/2025/09/15/68c77e60b2e9e.jpg
@@ -137,7 +137,7 @@
         - https://bu.dusays.com/2026/05/07/69fc7fd500bad.jpg
     - date: 2022-10-25
       content: 洛阳暴雨后的天空--2022-10
-      address: 河南洛阳
+      address: 通州
       from: 紫菜卷
       image:
         - https://bu.dusays.com/2026/05/07/69fc80f38320f.jpg
