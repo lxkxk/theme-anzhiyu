@@ -15,13 +15,14 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
       include ./lantern.pug
   body(data-type="anzhiyu")
     //- 在 PJAX 替换区域外只加载一次。首页不等下方轮播、音乐等脚本下载后再请求壁纸。
-    - const wallpaperScript = url_for('/js/imgloaded.js?9')
+    - const wallpaperScript = url_for('/js/imgloaded.js?10')
     if is_current('/')
       script(async fetchpriority='high' src=wallpaperScript)
     #web_bg
     #an_music_bg
     if theme.preloader.enable
-      !=partial('includes/loading/index', {}, {cache: true})
+      //- 首页用内嵌头像，不能与其他页面共用同一份缓存片段。
+      include ./loading/index.pug
     if (theme.mourn.enable && is_home_first_page())
       include ./mourn.pug
     if is_current('/')

@@ -57,8 +57,18 @@ if (theme.pwa && theme.pwa.enable)
 if (theme.icons && theme.icons.fontawesome_animation_css)
   link(rel="stylesheet", href=url_for(theme.icons.fontawesome_animation_css))
 
-//- main css
-link(rel='stylesheet', href=url_for(theme.asset.main_css))
+//- 手机首页让头像先绘制。主样式仍优先下载，桌面和其他页面保持原有阻塞顺序。
+- const earlyHome = is_current('/') && theme.preloader.enable && theme.preloader.source !== 2
+mixin pageStyle(src, role)
+  if earlyHome
+    if role
+      link(rel='preload' as='style' href=url_for(src) media='(max-width: 767px)')
+    link(rel='stylesheet' href=url_for(src) media='(min-width: 768px)' data-home-style=role || null onload="this.onload=null; this.media='all'; this.removeAttribute('data-home-style')" onerror=role ? "this.dataset.failed='true'" : null)
+    noscript
+      link(rel='stylesheet' href=url_for(src) media='(max-width: 767px)')
+  else
+    link(rel='stylesheet' href=url_for(src))
++pageStyle(theme.asset.main_css, 'theme')
 if (theme.icons && theme.icons.fontawesome)
   link(rel='stylesheet', href=url_for(theme.asset.fontawesome) media="print" onload="this.media='all'")
 
@@ -102,4 +112,10 @@ include ./head/noscript.pug
 
 !=fragment_cache('injectHeadJs', function(){return inject_head_js()})
 
+if theme.inject.home_css
+  +pageStyle(theme.inject.home_css, 'home')
+if theme.inject.essay_css
+  +pageStyle(theme.inject.essay_css)
+if earlyHome
+  include ./loading/mobile-critical.pug
 !=fragment_cache('injectHead', function(){return injectHtml(theme.inject.head)})

@@ -1,7 +1,7 @@
 - loading_img = theme.preloader.avatar ? theme.preloader.avatar : theme.avatar.img
 #loading-box(onclick='document.getElementById("loading-box").classList.add("loaded")')
   .loading-bg
-    img.loading-img(alt="加载头像" class='nolazyload' src=url_for(loading_img))
+    img.loading-img(alt="加载头像" class='nolazyload' src=earlyHome ? loading_avatar(loading_img) : url_for(loading_img))
     .loading-image-dot
 script.
   const preloader = {
@@ -12,17 +12,24 @@ script.
       document.getElementById('loading-box').classList.remove("loaded")
     }
   }
-  // 保留 10 秒兜底。手机首页先由 header/mobile-home.pug 接管抽屉，页头就绪即可展示。
+  // 手机首页可以先用基础布局。保留原有 10 秒兜底和点击跳过。
   const pageTimeoutMs = 10000
   const initialTimer = setTimeout(finishInitialLoading, pageTimeoutMs)
+  const homeStyles = document.querySelectorAll('link[data-home-style]')
 
   // 首次加载与 PJAX 共用遮罩，站内跳转开始时取消上一次导航的回调。
   function cancelInitialLoading() {
     clearTimeout(initialTimer)
     window.removeEventListener('load', finishInitialLoading)
     window.removeEventListener('DOMContentLoaded', showHomeWhenReady)
+    window.removeEventListener('DOMContentLoaded', showStyledHome)
+    document.removeEventListener('home-wallpaper-ready', showStyledHome)
     document.removeEventListener('home-wallpaper-ready', finishInitialLoading)
     document.removeEventListener('home-header-ready', onHomeHeaderReady)
+    for (const style of homeStyles) {
+      style.removeEventListener('load', showStyledHome)
+      style.removeEventListener('error', showStyledHome)
+    }
   }
 
   function finishInitialLoading() {
@@ -40,10 +47,27 @@ script.
     document.addEventListener('home-wallpaper-ready', finishInitialLoading, { once: true })
   }
 
+  // head.pug 在样式就绪后移除标记。失败时保留基础布局，不能让遮罩一直挡住页面。
+  function showStyledHome() {
+    const stylesSettled = !document.querySelector('link[data-home-style]:not([data-failed])')
+    // 若只有主题样式迟到，首页内容、菜单与壁纸已就绪，可直接使用 mobile-critical.pug 的基础布局。
+    const basicReady = !document.querySelector('link[data-home-style="home"]') &&
+      document.querySelector('#nav.show') && document.querySelector('#page-header .pl-visible')
+    if (stylesSettled || basicReady) {
+      finishInitialLoading()
+    }
+  }
+
   // 手机无需等待页尾同步脚本。桌面仍在 main.js 初始化后检查壁纸。
   function onHomeHeaderReady() {
     if (window.matchMedia('(max-width: 767px)').matches) {
-      finishInitialLoading()
+      window.addEventListener('DOMContentLoaded', showStyledHome)
+      document.addEventListener('home-wallpaper-ready', showStyledHome)
+      for (const style of homeStyles) {
+        style.addEventListener('load', showStyledHome)
+        style.addEventListener('error', showStyledHome)
+      }
+      showStyledHome()
       return
     }
     window.addEventListener('DOMContentLoaded', showHomeWhenReady)

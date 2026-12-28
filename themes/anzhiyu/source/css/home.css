@@ -14,15 +14,43 @@
   transform: translateX(100%) skewX(-60deg);
 }
 
-/* 手机首页在壁纸下载或失效时仍能看清白色站名和导航。底色在壁纸层下方，随页头滚走。 */
+/* 手机首访和回访都先铺本地预览。与 mobile-critical.pug 预取同一张图，在线图失败也不会撤掉它。 */
 @media screen and (max-width: 767px) {
+  #body-wrap[data-home-first] > #page-header.full_page {
+    --home-preview: url('/static/wallpaper/mobile-light.jpg');
+  }
+
+  [data-theme='dark'] #body-wrap[data-home-first] > #page-header.full_page {
+    --home-preview: url('/static/wallpaper/mobile-dark.jpg');
+  }
+
   #body-wrap[data-home-first] > #page-header.full_page::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -3;
-    background: linear-gradient(160deg, #142239, #405974 55%, #26364e);
+    background: var(--home-preview) center / cover no-repeat,
+      linear-gradient(160deg, #142239, #405974 55%, #26364e);
     pointer-events: none;
+  }
+
+  /* 只淡入后到的图片。容器重新缩放会让已显示的预览先变暗再变亮。 */
+  #body-wrap[data-home-first] #page-header > .pl-container {
+    animation: none;
+  }
+
+  #body-wrap[data-home-first] #page-header .pl-img.pl-visible {
+    animation: home-wallpaper-in .5s ease-out;
+    transition: none;
+  }
+
+  @keyframes home-wallpaper-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #body-wrap[data-home-first] #page-header .pl-img.pl-visible { animation: none; }
   }
 }
 

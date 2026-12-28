@@ -1,6 +1,6 @@
 // 首页一图流加载优化
 /**
- * @description 首页和作品页共用默认壁纸预览，首页回访可直接展示已加载的在线壁纸。
+ * @description 手机首页由 home.css 先显示本地预览，其他入口沿用双图渐进加载。
  */
 (function () {
   const mobileViewport = window.matchMedia("(max-width: 767px)");
@@ -37,8 +37,9 @@
       return;
     }
 
-    // 两张图并行下载，直接显示已加载的图片节点，任一失败都不影响另一张。
+    // 手机首页的预览已经在页头底层，回访在线图超时后也只需补高清图。
     const isMobile = mobileViewport.matches;
+    const hasHomePreview = isMobile && target.closest("#body-wrap[data-home-first]");
     const previewSrc = isMobile ? config.mobileSmallSrc : config.smallSrc;
     const originalSrc = isMobile ? config.mobileLargeSrc : config.largeSrc;
     const preview = new Image();
@@ -66,7 +67,7 @@
       original.addEventListener("transitionend", () => preview.remove(), { once: true });
     }, { once: true });
 
-    if (previewSrc && previewSrc !== originalSrc) {
+    if (!hasHomePreview && previewSrc && previewSrc !== originalSrc) {
       preview.fetchPriority = "high";
       container.appendChild(preview);
       preview.src = previewSrc;
