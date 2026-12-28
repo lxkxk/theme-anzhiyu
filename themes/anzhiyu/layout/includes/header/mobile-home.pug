@@ -1,0 +1,111 @@
+//- 手机直达首页时，先用已解析的页头和抽屉。站内跳转由 main.js 的 refreshFn 负责。
+style.
+  @media (max-width: 768px) {
+    /* 字体下载慢或失败时，首屏不渲染私有区字符。菜单和下滑箭头用 CSS 绘制。 */
+    .home-icons-pending #page-header .anzhiyufont::before,
+    .home-icons-pending #sidebar-menus .anzhiyufont::before { content: none; }
+    .home-icons-pending #toggle-menu i {
+      width: 18px;
+      height: 3px;
+      background: currentColor;
+      border-radius: 2px;
+      box-shadow: 0 -6px currentColor, 0 6px currentColor;
+    }
+    /* 保留原来的 48px 点击区，箭头单独旋转，避免被主题动画拉伸或裁掉。 */
+    .home-icons-pending #scroll-down i::after {
+      content: '';
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      vertical-align: middle;
+      border: solid currentColor;
+      border-width: 0 3px 3px 0;
+      transform: rotate(45deg);
+    }
+    .home-icons-pending #nav i::after {
+      display: inline-block;
+      vertical-align: middle;
+      width: 1em;
+      height: 1em;
+      -webkit-mask: var(--home-icon) center / contain no-repeat;
+      mask: var(--home-icon) center / contain no-repeat;
+    }
+  }
+//- 仅为这几个备用图标覆盖主题 #nav *::after 的强制透明底色，保留其余导航装饰。
+-
+  const homeIconPaths = {
+    'grip-vertical': 'M4 2h6v5H4zm10 0h6v5h-6zM4 9h6v6H4zm10 0h6v6h-6zM4 17h6v5H4zm10 0h6v5h-6z',
+    'play': 'M5 2v20l16-10z',
+    'pause': 'M4 3h6v18H4zm10 0h6v18h-6z',
+    'dice': 'M2 2h20v20H2z M5 5v3h3V5z M16 5v3h3V5z M10 10v4h4v-4z M5 16v3h3v-3z M16 16v3h3v-3z',
+    'magnifying-glass': 'M10 1a9 9 0 1 0 5 16.5l5.8 5.8 2.5-2.5-5.8-5.8A9 9 0 0 0 10 1M10 5a5 5 0 1 1 0 10 5 5 0 1 1 0-10',
+  }
+style(media='(max-width: 768px)')
+  each path, icon in homeIconPaths
+    | .home-icons-pending #nav .anzhiyu-icon-#{icon}::after { content: ''; background-color: currentColor !important; --home-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='#{path}'/%3E%3C/svg%3E"); }
+script.
+  ;(() => {
+    const mobile = window.matchMedia('(max-width: 768px)')
+    if (!mobile.matches) {
+      return
+    }
+
+    // 图标表可能先于页头命中缓存。确认字体可用后再交回主题图标，失败时保留基础图形。
+    const icons = document.getElementById('home-icons')
+    const root = document.documentElement
+    root.classList.add('home-icons-pending')
+
+    function loadIcons() {
+      if (!document.fonts) {
+        return
+      }
+      document.fonts.load('16px anzhiyufont').then(faces => {
+        if (faces.length) {
+          root.classList.remove('home-icons-pending')
+        }
+      }).catch(() => { /* 弱网下保留菜单和下滑箭头。 */ })
+    }
+    if (icons.media === 'all') {
+      loadIcons()
+    } else {
+      icons.addEventListener('load', loadIcons, { once: true })
+    }
+
+    // 直接复用主题的折叠类和侧栏节点，避免超时或点击遮罩时露出桌面导航。
+    const nav = document.getElementById('nav')
+    const toggle = document.getElementById('toggle-menu')
+    const drawer = document.getElementById('sidebar-menus')
+    const mask = document.getElementById('menu-mask')
+    const down = document.getElementById('scroll-down')
+    nav.classList.add('hide-menu')
+
+    function openDrawer() {
+      drawer.classList.add('open')
+      mask.style.display = 'block'
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove('open')
+      mask.style.display = ''
+    }
+
+    function scrollToContent() {
+      const content = document.getElementById('blog-container')
+      if (content) {
+        window.scrollBy({ top: content.getBoundingClientRect().top - nav.offsetHeight, behavior: 'smooth' })
+      }
+    }
+    toggle.addEventListener('click', openDrawer)
+    mask.addEventListener('click', closeDrawer)
+    down?.addEventListener('click', scrollToContent)
+
+    // document 上的 main.js 先绑定正式交互。主脚本失败时保留这里的基础操作。
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!nav.classList.contains('show')) {
+        return
+      }
+      toggle.removeEventListener('click', openDrawer)
+      mask.removeEventListener('click', closeDrawer)
+      down?.removeEventListener('click', scrollToContent)
+    }, { once: true })
+  })()

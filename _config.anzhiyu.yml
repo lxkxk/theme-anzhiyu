@@ -1106,8 +1106,8 @@ home_top:
     swiper_css: /css/swiper.min.css #swiper css依赖
     swiper_js: /js/swiper/swiper.min.js #swiper js依赖
   banner:
-    # 圣诞来信占首页主推荐卡，同时在站名下显示入口。
-    show_in_hero: true
+    # 保留来信文章和即刻记录，首页站名下不再展示推荐卡。
+    show_in_hero: false
     tips: 信封上没写地址，只写了「刚好路过这里的你」。
     mobile_tips: 写给 「刚好路过这里的你~」
     title: 你有一封未拆的信

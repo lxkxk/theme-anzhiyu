@@ -7,6 +7,9 @@ doctype html
 html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside)
   head
     include ./head.pug
+    if is_current('/')
+      //- 首页提前请求图标，避免等待页尾播放器等同步脚本。字体未就绪时由 mobile-home.pug 提供基础图标。
+      link#home-icons(rel="stylesheet" href=url_for(theme.asset.ali_iconfont_css) media="print" onload="this.onload=null; this.media='all'")
     //- 灯笼
     if(theme.lantern.enable)
       include ./lantern.pug
@@ -21,10 +24,14 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
       !=partial('includes/loading/index', {}, {cache: true})
     if (theme.mourn.enable && is_home_first_page())
       include ./mourn.pug
+    if is_current('/')
+      //- 首页首次展示前准备好抽屉，仍放在 PJAX 替换的 #body-wrap 外。
+      !=partial('includes/sidebar', {}, {cache: true})
     if page.type !== '404'
       #body-wrap(class=pageType data-home-first=is_current('/') ? 'true' : null)
         include ./header/index.pug
         if is_current('/')
+          include ./header/mobile-home.pug
           //- 首屏节点已解析。imgloaded.js 和 fullpage-loading.pug 各自处理首次进入，站内跳转沿用 PJAX。
           script.
             document.dispatchEvent(new Event('home-header-ready'))
@@ -33,9 +40,10 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
         //- 作品只在第一页复用旧版顶部。窄屏仍从分类和文章列表开始。
         - const hasWorksIntro = page.isWorks && page.current === 1
         main#blog-container(class={'desktop-journal': hasDesktopJournal, 'works-intro': hasWorksIntro})
-          if is_home() || hasWorksIntro
+          //- 精选首页两端都使用 journal/feed，旧版隐藏区块不再请求轮播脚本和来信封面。
+          if (is_home() && !hasDesktopJournal) || hasWorksIntro
             include ./bbTimeList.pug
-          if is_current("/") || hasWorksIntro
+          if (is_current("/") && !hasDesktopJournal) || hasWorksIntro
             include ./top/top.pug
           if page.top_single
             - let background = page.top_single_background
@@ -92,7 +100,8 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
     else
       include ./404.pug
 
-    !=partial('includes/sidebar', {}, {cache: true})
+    if !is_current('/')
+      !=partial('includes/sidebar', {}, {cache: true})
 
     if theme.shortcutKey.enable
       !=partial('includes/shortcutKey', {}, {cache: true})

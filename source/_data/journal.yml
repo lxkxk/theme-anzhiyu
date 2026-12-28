@@ -26,6 +26,7 @@ writing_limit: 5
 # 只从首页「最近写下的文字」中排除，填写文章源文件名（不含 .md）。
 writing_exclude:
   - 2026-08-23-加密文章测试
+  - 2026-12-04-christmas-letter
 
 # 站内文章用源文件名（不含 .md），其他页面直接填 path。
 works:
