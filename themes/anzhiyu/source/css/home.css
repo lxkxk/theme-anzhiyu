@@ -34,19 +34,31 @@
     pointer-events: none;
   }
 
-  /* 只淡入后到的图片。容器重新缩放会让已显示的预览先变暗再变亮。 */
+  /* 预览图保持可见，避免下载期间提前播放桌面端的容器动画。 */
   #body-wrap[data-home-first] #page-header > .pl-container {
     animation: none;
   }
 
+  /* imgloaded.js 在高清图就绪后添加 pl-visible，默认图和回访的随机图共用这段过渡。 */
   #body-wrap[data-home-first] #page-header .pl-img.pl-visible {
-    animation: home-wallpaper-in .5s ease-out;
+    animation: home-wallpaper-in 1.2s ease-out,
+      home-wallpaper-focus 1.5s ease-out;
     transition: none;
+  }
+
+  /* 缓存命中时图片可能比首页更早就绪，等头像遮罩退场再播放。 */
+  #loading-box:not(.loaded) ~ #body-wrap[data-home-first] #page-header .pl-img.pl-visible {
+    animation-play-state: paused;
   }
 
   @keyframes home-wallpaper-in {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+
+  /* 终态沿用主题原有的滤镜，保留夜间随机壁纸的亮度。 */
+  @keyframes home-wallpaper-focus {
+    from { filter: blur(16px); transform: scale(1.08); }
   }
 
   @media (prefers-reduced-motion: reduce) {

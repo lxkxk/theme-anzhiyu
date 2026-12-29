@@ -6,6 +6,12 @@ comments: false
 
 {% timeline 小站建设进程 %}
 
+<!-- timeline 2026-12-29 -->
+
+- 马上2027喽~
+
+<!-- endtimeline  -->
+
 <!-- timeline 2026-12-24 -->
 
 - Merry Christmas ～ 🎄🎄🎄
@@ -15,7 +21,7 @@ comments: false
 <!-- timeline 2026-12-20 -->
 
 1. 给网站装修一下~
-2. 优化首屏加载速度12s => 3.5s
+2. 优化首屏加载速度12s => 2.5s
 3. 修复了好多已知问题
 
 <!-- endtimeline  -->

@@ -1277,7 +1277,7 @@ dynamicEffect:
 # 插入代码到头部 </head> 之前 和 底部 </body> 之前
 inject:
   # 首页单独控制这两份样式的加载优先级，其他页面沿用原顺序。
-  home_css: /css/home.css?v=9
+  home_css: /css/home.css?v=10
   essay_css: /static/essay-style.css
   head:
     # 自定义css
